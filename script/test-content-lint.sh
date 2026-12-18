@@ -87,6 +87,7 @@ break_one "link with undefined type"    'p["links"] = [{"type" => "fax", "url" =
 break_one "link without a url"          'p["links"] = [{"type" => "code"}]' "has a code link with no url"
 break_one "translation in an undefined language" 'p["translations"] = {"fr" => {"role" => "Auteur", "summary" => "Un résumé."}}' "translation fr is not a language in _data/languages.yml"
 break_one "translation without a summary" 'p["translations"] = {"vi" => {"role" => "Tác giả"}}' "translation vi has no summary"
+break_one "translations as a list"       'p["translations"] = [{"vi" => {"role" => "Tác giả", "summary" => "Tóm tắt."}}]' "translations must be a mapping"
 
 # Portfolio pages: the front matter of a real page, edited with sed.
 break_page() { # name, page file, sed expression, expected message

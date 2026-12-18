@@ -133,6 +133,13 @@ def element(html, name)
   match && attrs(match[2]).merge("text" => text_of(match[3]))
 end
 
+# Whether an href stays on this site: a root-relative path or a fragment. A
+# protocol-relative "//host/" also starts with "/", but it names another host.
+def on_site?(href)
+  href = href.to_s
+  href.start_with?("#") || (href.start_with?("/") && !href.start_with?("//"))
+end
+
 # Attributes of one tag, as a hash. Values are always double-quoted in our output.
 def attrs(tag)
   tag.scan(/([\w:-]+)="([^"]*)"/).to_h
@@ -335,7 +342,7 @@ pages.each_value do |page|
         report.(page, "Private project card #{card['id']} renders a code link")
       end
     when "confidential"
-      if links.any? { |link| !link["href"].to_s.start_with?("/", "#") }
+      if links.any? { |link| !on_site?(link["href"]) }
         report.(page, "Confidential project card #{card['id']} renders a link off this site")
       end
       report.(page, "Confidential project card #{card['id']} renders an image") if body.match?(/<img\b/)

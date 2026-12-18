@@ -57,6 +57,8 @@ reject nav-label '/vi/work/: the Work menu item reads "Work", expected "Dự án
 reject nav-label '/vi/post/: the Work menu item reads "Dự án", expected "Work"'
 reject private-code-link "Private project card project-secret renders a code link"
 reject confidential-link "Confidential project card project-nda renders a link off this site"
+# A protocol-relative href (//host/) starts with "/" but leaves the site.
+reject confidential-link "Confidential project card project-protocol-relative renders a link off this site"
 reject confidential-image "Confidential project card project-nda renders an image"
 # Case studies: each links back to the Portfolio in its own language and ends
 # with the call to action, and a card's Case study link stays in the card's
@@ -67,6 +69,8 @@ reject case-study '/vi/work/no-cta/: Case study has no call to action'
 reject case-study '/vi/work/: card wrong-lang links to the Case study /work/ok/, which is in en, not vi'
 reject case-study '/vi/work/: card missing links to the Case study /vi/work/missing/, which is not in the build'
 reject case-study '/vi/work/nav/: the Work menu item reads "Work", expected "Dự án"'
+reject case-study '/vi/work/not-portfolio/: the link back to the Portfolio points at /vi/work/ok/, which is not a Portfolio page'
+reject case-study '/vi/work/: card not-study links to the Case study /vi/work/, which is not a Case study'
 if grep -q -e '/work/ok/:' -e 'card ok ' "$work/out"; then
   cat "$work/out" >&2; echo "FAIL: the checker rejects a correct Case study or card" >&2; exit 1
 fi
