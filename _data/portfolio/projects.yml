@@ -92,7 +92,7 @@
         yêu cầu thành bản đặc tả ngôi nhà có kiểu dữ liệu rõ ràng, dựng nó
         trong Blender và hiển thị trong trình xem ngay trên trình duyệt, kèm
         xuất file để chế tạo, và tôi phát hành nó dưới dạng bản Docker tự host.
-    zh:
+    zh-TW:
       role: 作者
       summary: >-
         把客戶對房屋的描述或草圖變成 3D 模型，通常需要好幾個小時的手動建模。我打造了一個平台，由五個各司其職的
@@ -125,7 +125,7 @@
         và ByteTrack, dùng chung detector giữa các camera, xuất mô hình sang
         ONNX và TensorRT cho NVIDIA Jetson, và báo cáo thống kê theo từng camera
         qua API và metrics Prometheus.
-    zh:
+    zh-TW:
       role: 主要開發者
       summary: >-
         跨多支攝影機計數人與車輛，往往意味著每支攝影機各跑一支脆弱的腳本。我打造了一個多攝影機邊緣平台：以
@@ -162,7 +162,7 @@
         SQL Server đọc bằng cách thăm dò định kỳ hoặc Change Data Capture và
         ghi dưới dạng luồng thay đổi hoặc upsert, còn RabbitMQ Streams thì đọc
         và ghi. Đội ngũ phát triển Pathway đã merge cả hai.
-    zh:
+    zh-TW:
       title: Pathway 的 SQL Server 與 RabbitMQ 連接器
       role: 貢獻者；兩個連接器的作者
       summary: >-

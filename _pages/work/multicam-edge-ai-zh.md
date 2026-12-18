@@ -3,7 +3,7 @@ layout: case-study
 project: multicam-edge-ai
 title: "案例研究：在邊緣裝置上進行多攝影機偵測、追蹤與計數"
 description: "我如何打造一個多攝影機邊緣 AI 平台：以 YOLOv8 與 ByteTrack 在多路 RTSP 串流上偵測、追蹤、計數物件並估計姿態，透過 TensorRT 與 DeepStream 在 NVIDIA Jetson 上執行，並把每支攝影機的指標回報到 Prometheus 與 Grafana。"
-lang: zh
+lang: zh-TW
 locale: zh_TW
 ref: case-study-multicam-edge-ai
 permalink: /zh/work/multicam-edge-ai/

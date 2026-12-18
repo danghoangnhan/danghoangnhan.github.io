@@ -244,8 +244,21 @@ grep -q 'class="case-study__role"[^>]*>Author<' "$study" || fail "the Case study
 grep -qF "$(ruby -ryaml -e 'print YAML.load_file(ARGV[0])["llm-rag"]["en"]["name"]' "$repo/_data/portfolio/services.yml")" "$study" \
   || fail "the Case study does not name its Service"
 zh_study="$work/site/zh/work/fixture-featured/index.html"
-grep -qF "$(ruby -ryaml -e 'print YAML.load_file(ARGV[0])["llm-rag"]["zh"]["name"]' "$repo/_data/portfolio/services.yml")" "$zh_study" \
+grep -qF "$(ruby -ryaml -e 'print YAML.load_file(ARGV[0])["llm-rag"]["zh-TW"]["name"]' "$repo/_data/portfolio/services.yml")" "$zh_study" \
   || fail "the zh Case study does not name its Service in Chinese"
+echo "ok"
+
+# The Chinese version is Traditional Chinese as written in Taiwan, and says so.
+# A bare lang="zh" names neither script nor region: screen readers may pick a
+# mainland voice, browsers may draw shared characters in their Simplified-style
+# forms, and Google cannot tell this is the Taiwan page. Its URL stays /zh/
+# (ADR 0001); only the language it declares is zh-TW.
+echo "== the Chinese pages declare Traditional Chinese for Taiwan"
+for page in work/index.html work/fixture-featured/index.html; do
+  grep -q '<html lang="zh-TW"' "$work/site/zh/$page" || fail "/zh/$page does not declare lang=\"zh-TW\""
+done
+grep -qF 'hreflang="zh-TW" href="https://' "$work/site/work/index.html" \
+  || fail "/work/ does not point crawlers at the Chinese page as zh-TW"
 echo "ok"
 
 echo "== a Private project's Case study offers a demo, never its code"

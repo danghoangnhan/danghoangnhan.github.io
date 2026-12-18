@@ -3,7 +3,7 @@ layout: case-study
 project: pathway-connectors
 title: "案例研究：為 Pathway 打造 SQL Server 與 RabbitMQ 連接器"
 description: "我如何在 Pathway 的 Rust 引擎中加入 Microsoft SQL Server 與 RabbitMQ Streams 連接器，附上 Python API、整合測試與範例，並讓兩者都被上游專案合併。"
-lang: zh
+lang: zh-TW
 locale: zh_TW
 ref: case-study-pathway-connectors
 permalink: /zh/work/pathway-connectors/

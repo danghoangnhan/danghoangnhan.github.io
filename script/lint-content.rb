@@ -651,6 +651,56 @@ if project_ids
   end
 end
 
+# --- Chinese is Traditional Chinese, as written in Taiwan ------------------
+#
+# The Portfolio's Chinese version is for Clients in Taiwan (zh-TW), and Claude
+# drafts it. A Simplified character in a draft reads as careless, or as written
+# for somebody else. These are common characters that exist only in Simplified
+# Chinese: each was checked with OpenCC to have a different Traditional form,
+# so none of them is ever correct in zh-TW text. Not exhaustive; it catches the
+# accidental Simplified draft, not a single rare character. Vocabulary (a
+# mainland word written in Traditional characters) is beyond a character list
+# and is left to review.
+TRADITIONAL_LANGS = %w[zh-TW].freeze
+SIMPLIFIED_ONLY = "与专业东两个为么习书产从仓们优会传体侦储关写准别务动区协单历双发号响图块处复头学实审对将层帮库应开归录态战户执扩护报择据数无时显机杂权来构标样档检毁没测满点状献环现电监码确种稳签简类级线练组经结给络统绩续维缓编网脑节营观视览计认让训议讯记许设证试误说请读调负贡账质资车软载辑输过运还这进连选递钟销错镜长门问间队阶页项预频题验".chars.to_set.freeze
+
+simplified_in = ->(text) { text.to_s.chars.select { |c| SIMPLIFIED_ONLY.include?(c) }.uniq }
+report_simplified = lambda do |where, text|
+  found = simplified_in.(text)
+  next if found.empty?
+
+  failures << Failure.new(where, "zh-TW text has Simplified Chinese #{found.join(' ')}; write it in Traditional characters")
+end
+
+# Every value under a zh-TW key in the Portfolio data.
+zh_values = lambda do |node, path, inside, &block|
+  case node
+  when Hash then node.each { |k, v| zh_values.(v, path + [k.to_s], inside || TRADITIONAL_LANGS.include?(k.to_s), &block) }
+  when Array then node.each_with_index { |v, i| zh_values.(v, path + [i.to_s], inside, &block) }
+  when String then block.call(path.join("."), node) if inside
+  end
+end
+%w[kinds services strings projects].each do |name|
+  path = File.join(ROOT, "_data", "portfolio", "#{name}.yml")
+  next unless File.exist?(path)
+
+  data = begin
+    YAML.safe_load_file(path, permitted_classes: [Date], aliases: true)
+  rescue Psych::SyntaxError
+    next # already reported by the Project checks above
+  end
+  zh_values.(data, [], false) { |key, text| report_simplified.("_data/portfolio/#{name}.yml (#{key})", text) }
+end
+
+# Every page, post or other, that declares a Traditional Chinese lang:.
+Dir.glob(File.join(ROOT, "{_pages,_posts}", "**", "*.{md,markdown,html}")).sort.each do |path|
+  raw = File.read(path, encoding: "UTF-8")
+  front, = split_front_matter(raw)
+  next unless front.is_a?(Hash) && TRADITIONAL_LANGS.include?(front["lang"].to_s.strip)
+
+  report_simplified.(path.delete_prefix("#{ROOT}/"), raw)
+end
+
 # --- report ----------------------------------------------------------------
 warnings.each { |w| puts "warning: #{w.file}: #{w.message}" }
 

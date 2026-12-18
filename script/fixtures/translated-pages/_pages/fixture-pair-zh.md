@@ -2,7 +2,7 @@
 layout: page
 title: "測試頁面"
 description: "Translation-linking fixture (zh)."
-lang: zh
+lang: zh-TW
 locale: zh_TW
 permalink: /zh/fixture/pair/
 ref: fixture-pair

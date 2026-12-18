@@ -96,7 +96,7 @@ break_page() { # name, page file, sed expression, expected message
   expect_fail "$1" "$4"
 }
 break_page "Portfolio page whose locale does not match its lang" work-vi.md 's/^locale: .*/locale: zh_TW/' "lang: vi requires locale: vi_VN (found zh_TW)"
-break_page "Portfolio page without a locale" work-zh.md '/^locale:/d' "lang: zh requires locale: zh_TW (found nothing)"
+break_page "Portfolio page without a locale" work-zh.md '/^locale:/d' "lang: zh-TW requires locale: zh_TW (found nothing)"
 break_page "Portfolio page without a lang" work.md '/^lang:/d' "a Portfolio page needs lang: and locale:"
 break_page "Portfolio page in an undefined language" work-vi.md 's/^lang: .*/lang: fr/' "lang: fr is not a key in _data/languages.yml"
 
@@ -113,10 +113,14 @@ break_data() { # name, file, ruby mutation, expected message
   ' "$work/tree/_data/portfolio/$2" "$3"
   expect_fail "$1" "$4"
 }
+# The Chinese version is Traditional Chinese for Taiwan: a Simplified character
+# slipping into a draft is caught in data and in page text alike.
+break_data "Simplified character in zh-TW data" strings.yml 'd["zh-TW"]["intro"] = "我是这个平台的作者。"' "zh-TW text has Simplified Chinese 这"
+break_page "Simplified character in a zh-TW page" work/archagent-zh.md 's/程式碼/程序代码/' "zh-TW text has Simplified Chinese 码"
 break_data "kind without a vi label"     kinds.yml    'd["research"].delete("vi")'                 "kind research has no vi label"
-break_data "Service without a zh name"   services.yml 'd["edge-ai"]["zh"].delete("name")'          "Service edge-ai has no zh name"
+break_data "Service without a zh name"   services.yml 'd["edge-ai"]["zh-TW"].delete("name")'          "Service edge-ai has no zh-TW name"
 break_data "Service without a vi block"  services.yml 'd["llm-rag"].delete("vi")'                  "Service llm-rag has no vi name"
-break_data "link type without a zh label" strings.yml 'd["zh"]["links"].delete("pr")'              "zh has no label for links.pr"
+break_data "link type without a zh label" strings.yml 'd["zh-TW"]["links"].delete("pr")'              "zh-TW has no label for links.pr"
 break_data "UI string missing in vi"     strings.yml  'd["vi"].delete("fallback_notice")'          "vi has no label for fallback_notice"
 break_data "strings.yml in an undefined language" strings.yml 'd["fr"] = d["en"]'                 "strings.yml: fr is not a language in _data/languages.yml"
 break_data "Portfolio page with no strings.yml block" strings.yml 'd.delete("vi")' "lang: vi has no block in _data/portfolio/strings.yml"
@@ -145,7 +149,7 @@ break_one "contribution without a title" 'p["contributions"] = [{"url" => "https
 # card. The fixture Project is a copy of the first real one, made Featured and
 # translated; script/fixtures/content-lint/case-study holds its three pages.
 featured_fixture='ps << Marshal.load(Marshal.dump(p)).merge("id" => "fixture-featured", "featured" => true,
-  "translations" => {"vi" => {"role" => "Tác giả", "summary" => "Tóm tắt."}, "zh" => {"role" => "作者", "summary" => "摘要。"}})'
+  "translations" => {"vi" => {"role" => "Tác giả", "summary" => "Tóm tắt."}, "zh-TW" => {"role" => "作者", "summary" => "摘要。"}})'
 case_studies="$repo/script/fixtures/content-lint/case-study"
 featured() { # with the Case study pages named by the arguments (en vi zh)
   base
@@ -159,12 +163,12 @@ featured() { # with the Case study pages named by the arguments (en vi zh)
 featured en vi zh
 expect_pass "Featured project with a Case study in en, vi and zh"
 featured en vi
-expect_fail "Featured project without a zh Case study" "(fixture-featured): Featured project has no Case study in zh"
+expect_fail "Featured project without a zh Case study" "(fixture-featured): Featured project has no Case study in zh-TW"
 featured
 expect_fail "Featured project without any Case study" "(fixture-featured): Featured project has no Case study in en"
 featured en vi zh
-mutate 'ps.last["translations"].delete("zh")'
-expect_fail "Featured project without a zh card translation" "(fixture-featured): Featured project has no zh translation"
+mutate 'ps.last["translations"].delete("zh-TW")'
+expect_fail "Featured project without a zh card translation" "(fixture-featured): Featured project has no zh-TW translation"
 featured en vi zh
 sed -i 's/^project: .*/project: no-such-project/' "$work/tree/_pages/fixture-featured-vi.md"
 expect_fail "Case study of an undefined Project" "project: no-such-project is not a Project in _data/portfolio/projects.yml"

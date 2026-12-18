@@ -105,7 +105,7 @@ vi:
   case_study_link: Đọc phân tích chi tiết dự án
   case_study_label: Phân tích dự án
   case_study_back: Tất cả dự án
-zh:
+zh-TW:
   nav_label: 作品
   intro: >-
     我是 Daniel Du，在台灣工作的 AI 軟體工程師。我打造電腦視覺系統、LLM 應用，以及支撐它們的資料管線，並把它們從原型一路帶到正式上線。如果您的問題需要的是真正上線運作的模型，而不只是一份 notebook，很期待聽您聊聊。

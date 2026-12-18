@@ -12,7 +12,7 @@ computer-vision:
   vi:
     name: Hệ thống thị giác máy tính
     summary: Phát hiện, phân vùng và theo dõi đối tượng hoạt động tốt trên hình ảnh thực tế, không chỉ trên benchmark.
-  zh:
+  zh-TW:
     name: 電腦視覺系統
     summary: 在真實影像上依然可靠的物件偵測、影像分割與追蹤，而不只是在基準測試上表現亮眼。
 llm-rag:
@@ -22,7 +22,7 @@ llm-rag:
   vi:
     name: Ứng dụng LLM và RAG
     summary: Trợ lý và công cụ tìm kiếm tài liệu dựa trên chính dữ liệu của bạn, với phần truy xuất có thể kiểm tra được.
-  zh:
+  zh-TW:
     name: LLM 與 RAG 應用
     summary: 以您自己的資料為基礎的智慧助理與文件搜尋，檢索過程清楚可查。
 data-pipelines:
@@ -32,7 +32,7 @@ data-pipelines:
   vi:
     name: Pipeline dữ liệu và ML
     summary: Pipeline streaming và batch giúp dữ liệu liên tục đi vào mô hình, và kết quả quay trở lại hệ thống của bạn.
-  zh:
+  zh-TW:
     name: 資料與機器學習管線
     summary: 串流與批次管線，讓資料持續流入模型，並把結果送回您的系統。
 edge-ai:
@@ -42,6 +42,6 @@ edge-ai:
   vi:
     name: Triển khai AI biên (edge AI)
     summary: Mô hình được tối ưu đủ nhanh để chạy trên thiết bị hoặc phần cứng biên nơi bạn cần, với ONNX Runtime, TensorRT hoặc CUDA.
-  zh:
+  zh-TW:
     name: 邊緣 AI 部署
     summary: 運用 ONNX Runtime、TensorRT 或 CUDA，讓模型快到足以在所需的裝置或邊緣硬體上執行。

@@ -3,7 +3,7 @@ layout: case-study
 project: fixture-featured
 title: "Fixture Case study (zh)"
 description: "Case study fixture (zh)."
-lang: zh
+lang: zh-TW
 locale: zh_TW
 permalink: /zh/work/fixture-featured/
 ref: fixture-case-study
