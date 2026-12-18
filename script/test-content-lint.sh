@@ -3,10 +3,11 @@
 # Tests for script/lint-content.rb, by the CONTENT_LINT_ROOT override.
 #
 # The base tree is script/fixtures/content-lint/base (one valid post) plus this
-# repo's real _data/ and _pages/, so the Project data and Portfolio pages that
-# ship are the data under test and must lint clean. Each case then breaks exactly one thing in a copy of that tree
-# and asserts the linter fails with the expected message. A check nobody has ever
-# seen fail is not a guardrail.
+# repo's real _posts/, _data/ and _pages/, so the Project data and Portfolio
+# pages that ship are the data under test and must lint clean. Each case then
+# breaks exactly one thing in a copy of that tree and asserts the linter fails
+# with the expected message. A check nobody has ever seen fail is not a
+# guardrail.
 #
 # Cases mutate _data/portfolio/projects.yml with a line of Ruby, applied to the
 # first Project (`p`) or the whole list (`ps`). Needs only ruby.
@@ -25,6 +26,10 @@ base() {
   cp -R "$repo/script/fixtures/content-lint/base/." "$work/tree/"
   cp -R "$repo/_data" "$work/tree/_data"
   cp -R "$repo/_pages" "$work/tree/_pages"
+  # The real posts too, so Related posts in the real Project data resolve, and
+  # the assets they name as images (linked: they are only read).
+  cp "$repo"/_posts/* "$work/tree/_posts/"
+  ln -s "$repo/assets" "$work/tree/assets"
 }
 
 # mutate RUBY: run RUBY with `ps` (all Projects) and `p` (the first) bound.
@@ -114,6 +119,25 @@ break_data "link type without a zh label" strings.yml 'd["zh"]["links"].delete("
 break_data "UI string missing in vi"     strings.yml  'd["vi"].delete("fallback_notice")'          "vi has no label for fallback_notice"
 break_data "strings.yml in an undefined language" strings.yml 'd["fr"] = d["en"]'                 "strings.yml: fr is not a language in _data/languages.yml"
 break_data "Portfolio page with no strings.yml block" strings.yml 'd.delete("vi")' "lang: vi has no block in _data/portfolio/strings.yml"
+
+# Visibility: what a Private or Confidential project may not show.
+break_one "undefined visibility"        'p["visibility"] = "secret"'    "visibility: secret is not one of"
+break_one "Private project with a code link" 'p["visibility"] = "private"' "Private project has a code link"
+break_one "Confidential project with a link" 'p["visibility"] = "confidential"; p["sector"] = "Logistics"; p["region"] = "Taiwan"' "Confidential project has links"
+break_one "Confidential project with an image" 'p["visibility"] = "confidential"; p["sector"] = "Logistics"; p["region"] = "Taiwan"; p.delete("links"); p["image"] = {"src" => "/assets/images/x.png", "alt" => "x"}' "Confidential project has an image"
+break_one "Confidential project with contributions" 'p["visibility"] = "confidential"; p["sector"] = "Logistics"; p["region"] = "Taiwan"; p.delete("links"); p["contributions"] = [{"title" => "Fix", "url" => "https://example.test/pr/1"}]' "Confidential project has links"
+break_one "Confidential project without a sector" 'p["visibility"] = "confidential"; p.delete("links"); p["region"] = "Taiwan"' "Confidential project has no sector"
+break_one "Confidential project without a region" 'p["visibility"] = "confidential"; p.delete("links"); p["sector"] = "Logistics"' "Confidential project has no region"
+
+# Card extras.
+base
+mutate 'p["related_posts"] = ["fixture"]; p["testimonial"] = {"quote" => "Q.", "attribution" => "A"}'
+expect_pass "Related post that exists, attributed Testimonial"
+break_one "Testimonial without attribution" 'p["testimonial"] = {"quote" => "Great work."}' "Testimonial has no attribution"
+break_one "Testimonial without a quote" 'p["testimonial"] = {"attribution" => "CTO, logistics start-up"}' "Testimonial has no quote"
+break_one "Related post that does not exist" 'p["related_posts"] = ["no-such-post"]' "related post no-such-post is not a post in _posts"
+break_one "contribution without a url" 'p["contributions"] = [{"title" => "Fix a typo"}]' "has a contribution with no url"
+break_one "contribution without a title" 'p["contributions"] = [{"url" => "https://example.test/pr/1"}]' "has a contribution with no title"
 
 # Broken data files are reported, not raised.
 base

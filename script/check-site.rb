@@ -30,6 +30,18 @@
 #     _data/portfolio/strings.yml on a Portfolio page, and English everywhere
 #     else.
 #
+# And Project visibility on the Portfolio (_includes/project-card.html), where a
+# leak cannot be taken back once a Client has seen it:
+#
+#   - a Private project card renders no code link (its repository is private,
+#     so the link is a 404 at best);
+#   - a Confidential project card renders no link off the site and no image,
+#     either of which could identify a client under NDA. Links to this site's
+#     own posts (Related posts) are allowed.
+#
+# The content linter already rejects such data. This checks the template too,
+# so a card that ignores `visibility:` fails here whatever its data says.
+#
 # Dependency-free like the content linter, so it runs as `ruby script/check-site.rb`
 # with no bundler. The HTML is our own template output, so matching on its tags
 # with a regex is reliable enough, and keeps this out of the Gemfile.
@@ -289,6 +301,31 @@ pages.each_value do |page|
   end
 end
 
+# --- Project visibility ------------------------------------------------------
+cards = Hash.new(0)
+pages.each_value do |page|
+  html = File.read(page.file, encoding: "UTF-8")
+  html.scan(%r{<article\b([^>]*)>(.*?)</article>}m) do |open_attrs, body|
+    card = attrs(open_attrs)
+    next unless card["class"].to_s.split.include?("project-card")
+
+    visibility = card["data-visibility"]
+    cards[visibility] += 1
+    links = body.scan(/<a\b[^>]*>/).map { |tag| attrs(tag) }
+    case visibility
+    when "private"
+      if links.any? { |link| link["data-link-type"] == "code" }
+        report.(page, "Private project card #{card['id']} renders a code link")
+      end
+    when "confidential"
+      if links.any? { |link| !link["href"].to_s.start_with?("/", "#") }
+        report.(page, "Confidential project card #{card['id']} renders a link off this site")
+      end
+      report.(page, "Confidential project card #{card['id']} renders an image") if body.match?(/<img\b/)
+    end
+  end
+end
+
 page_at = ->(path) { (f = file_for(path)) && pages[f] }
 expect_linked.each do |path|
   page = page_at.(path)
@@ -305,7 +342,9 @@ end
 
 linked = pages.values.count { |p| !p.alternates.empty? }
 if errors.empty?
-  puts "site check: #{pages.size} pages, #{linked} with translation links, all consistent"
+  card_counts = %w[public private confidential].map { |v| "#{cards[v]} #{v}" }.join(", ")
+  puts "site check: #{pages.size} pages, #{linked} with translation links, all consistent; " \
+       "Project cards #{card_counts}, none leaking"
   exit 0
 end
 

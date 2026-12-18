@@ -34,6 +34,13 @@ en:
   services_label: Services
   stack_label: Stack
   fallback_notice: Shown in English.
+  client_label: Client
+  contributions_label: Merged contributions
+  related_label: Related posts
+  private_note: >-
+    The code is private, but I can show you a demo or walk you through it on
+    request.
+  private_note_link: Ask me for a demo
   links:
     code: Code
     demo: Demo
@@ -64,6 +71,13 @@ vi:
   services_label: Dịch vụ
   stack_label: Công nghệ
   fallback_notice: Dự án này hiện chỉ có bản tiếng Anh.
+  client_label: Khách hàng
+  contributions_label: Các đóng góp đã được merge
+  related_label: Bài viết liên quan
+  private_note: >-
+    Mã nguồn của dự án này không công khai, nhưng tôi có thể cho bạn xem bản
+    demo hoặc trình bày chi tiết khi bạn cần.
+  private_note_link: Liên hệ để xem demo
   links:
     code: Mã nguồn
     demo: Bản demo
@@ -90,6 +104,12 @@ zh:
   services_label: 服務項目
   stack_label: 技術
   fallback_notice: 此專案目前僅提供英文版。
+  client_label: 客戶
+  contributions_label: 已合併的貢獻
+  related_label: 相關文章
+  private_note: >-
+    此專案的程式碼不公開，但可依您的需求提供示範或詳細說明。
+  private_note_link: 向我索取示範
   links:
     code: 程式碼
     demo: 示範

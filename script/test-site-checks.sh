@@ -10,10 +10,14 @@
 #    has ever seen fail is not a guardrail.
 # 2. The real templates are built over a copy of this repo with the fixtures in
 #    script/fixtures/translated-pages added: three pages sharing one `ref:`, a
-#    page whose `ref:` has no sibling, and two posts sharing a `ref:`; and with
-#    one Project translated into Vietnamese and one fixture Project in English
-#    only. The checker must pass, and must find links exactly where the fixtures
-#    say they belong, on the three Portfolio pages too.
+#    page whose `ref:` has no sibling, and two posts sharing a `ref:`. The checker
+#    must pass, and must find links exactly where the fixtures say they belong.
+# 3. The same build uses script/fixtures/portfolio/projects.yml for its
+#    Projects: one card per visibility and optional element. /work/ must order
+#    them, withhold what Private and Confidential cards may not show, and render
+#    Testimonials, Related posts and grouped contributions.
+#    One of them is translated into Vietnamese; the rest must fall back to
+#    English on /vi/work/ and /zh/work/, marked as such.
 #
 # The fixtures are copied into a scratch tree rather than living in _pages/ and
 # _posts/, so they never reach the published site.
@@ -51,6 +55,9 @@ reject card-fallback 'card wrong-notice: the notice reads "Shown in English.", e
 # The Work menu item is localised on Portfolio pages and English everywhere else.
 reject nav-label '/vi/work/: the Work menu item reads "Work", expected "Dự án"'
 reject nav-label '/vi/post/: the Work menu item reads "Dự án", expected "Work"'
+reject private-code-link "Private project card project-secret renders a code link"
+reject confidential-link "Confidential project card project-nda renders a link off this site"
+reject confidential-image "Confidential project card project-nda renders an image"
 
 # A malformed percent-escape in an --expect path is reported as missing, not
 # raised as an ArgumentError. (An href with one never gets this far: the parse
@@ -71,20 +78,8 @@ tar -C "$repo" \
   -cf - . | tar -C "$work/src" -xf -
 cp "$repo"/script/fixtures/translated-pages/_pages/*.md "$work/src/_pages/"
 cp "$repo"/script/fixtures/translated-pages/_posts/*.md "$work/src/_posts/"
+cp "$repo"/script/fixtures/portfolio/projects.yml "$work/src/_data/portfolio/projects.yml"
 
-# The Portfolio with one translated Project and one in English only: the first
-# real Project gains a Vietnamese translation, and a fixture Project with none is
-# appended. The checker compares every card with the English page; the greps
-# below make sure both kinds of card were actually there to compare.
-ruby -ryaml -rdate -e '
-  f = ARGV[0]
-  projects = YAML.safe_load_file(f, permitted_classes: [Date], aliases: true)
-  projects.first["translations"] = { "vi" => { "role" => "FIXTURE vai trò", "summary" => "FIXTURE bản dịch tiếng Việt." } }
-  projects << { "id" => "fixture-untranslated", "title" => "Fixture", "kind" => "own", "role" => "Author",
-                "summary" => "A fixture Project with no translation.", "date" => Date.new(2000, 1, 1),
-                "services" => [projects.first["services"].first] }
-  File.write(f, projects.to_yaml)
-' "$work/src/_data/portfolio/projects.yml"
 
 # Built from $repo so bundler finds its own Gemfile and installed gems.
 (cd "$repo" && JEKYLL_ENV=production bundle exec jekyll build --quiet \
@@ -100,14 +95,59 @@ SITE_CHECK_ROOT="$work/site" ruby "$check" \
   --expect-linked /vi/work/ \
   --expect-linked /zh/work/ \
   --expect-unlinked /fixture/lone/ \
-  --expect-unlinked /about
+  --expect-unlinked /about | tee "$work/out"
+echo "ok"
+
+# 3. Project cards, built from script/fixtures/portfolio/projects.yml.
+work_page="$work/site/work/index.html"
+fail() { echo "FAIL: $1" >&2; exit 1; }
+# The HTML of one card, by Project id.
+card() { ruby -e 'print File.read(ARGV[0])[%r{<article\b[^>]*id="project-#{ARGV[1]}".*?</article>}m].to_s' "$work_page" "$1"; }
+
+echo "== the checker saw the Private and Confidential cards, and neither leaked"
+# Counted over /work/, /vi/work/ and /zh/work/: each fixture card three times.
+grep -q "Project cards 12 public, 3 private, 3 confidential, none leaking" "$work/out" \
+  || fail "expected 4 public, 1 private and 1 confidential card on each of the three Portfolio pages"
+echo "ok"
+
+echo "== cards are ordered Featured first, then newest first"
+order="$(grep -o 'id="project-[a-z0-9-]*"' "$work_page" | sed 's/id="project-//; s/"//' | tr '\n' ' ')"
+[ "$order" = "fixture-featured fixture-extras fixture-private fixture-confidential fixture-grouped fixture-old " ] \
+  || fail "card order is: $order"
+echo "ok"
+
+echo "== a Private card offers a demo on request instead of its code"
+private="$(card fixture-private)"
+grep -qF 'https://example.test/private-demo' <<<"$private" || fail "Private card lost its demo link"
+grep -qF 'https://example.test/private-code' <<<"$private" && fail "Private card renders its code link"
+grep -qF 'href="#portfolio-cta-heading"' <<<"$private" || fail "Private card has no on-request note pointing at the Inquiry call to action"
+echo "ok"
+
+echo "== a Confidential card shows sector and region, and nothing that leaks"
+confidential="$(card fixture-confidential)"
+grep -qF 'Logistics, Taiwan' <<<"$confidential" || fail "Confidential card does not show sector and region"
+grep -q 'example.test\|<img' <<<"$confidential" && fail "Confidential card renders a link or image"
+echo "ok"
+
+echo "== a Testimonial renders verbatim with its attribution; a Related post links to the post"
+extras="$(card fixture-extras)"
+grep -qF 'Daniel’s pipeline ran the first week &amp; never stopped.' <<<"$extras" || fail "Testimonial is not verbatim"
+grep -qF 'Operations lead, fixture company' <<<"$extras" || fail "Testimonial has no attribution"
+grep -qF '<a href="/fixture-post-en/">Fixture post</a>' <<<"$extras" || fail "Related post is not a link to the post"
+echo "ok"
+
+echo "== a grouped card renders each merged contribution"
+grouped="$(card fixture-grouped)"
+for n in 1 2 3; do
+  grep -qF "href=\"https://example.test/pr/$n\"" <<<"$grouped" || fail "grouped card lacks contribution $n"
+done
 echo "ok"
 
 echo "== Portfolio cards fall back to English per Project"
 notices() { grep -o 'class="project-card__fallback"' "$work/site/$1/index.html" | wc -l | tr -d ' '; }
 vi="$work/site/vi/work/index.html"
 grep -q "FIXTURE bản dịch tiếng Việt." "$vi" || { echo "FAIL: /vi/work/ does not show the Vietnamese translation" >&2; exit 1; }
-[ "$(notices vi/work)" = 1 ] || { echo "FAIL: /vi/work/ has $(notices vi/work) notices, expected 1 (the untranslated Project)" >&2; exit 1; }
-[ "$(notices zh/work)" = 2 ] || { echo "FAIL: /zh/work/ has $(notices zh/work) notices, expected 2 (no Project is in Chinese)" >&2; exit 1; }
+[ "$(notices vi/work)" = 5 ] || { echo "FAIL: /vi/work/ has $(notices vi/work) notices, expected 5 (all but fixture-old)" >&2; exit 1; }
+[ "$(notices zh/work)" = 6 ] || { echo "FAIL: /zh/work/ has $(notices zh/work) notices, expected 6 (no Project is in Chinese)" >&2; exit 1; }
 [ "$(notices work)" = 0 ] || { echo "FAIL: /work/ shows the English-fallback notice" >&2; exit 1; }
 echo "ok"

@@ -11,6 +11,19 @@
   visually hidden Project title makes each one distinct to a screen reader
   listing links out of context.
 
+  Visibility is enforced here as well as by the linter, so data that slips past
+  the lint still cannot leak:
+    - a Private project never renders a code link (its repository is private),
+      and says a demo or walkthrough is available on request, pointing at the
+      Inquiry call to action in _layouts/portfolio.html;
+    - a Confidential project renders its sector and region where a client would
+      be named, and never renders links, contributions' links or an image.
+  `data-visibility` and `data-link-type` are what script/check-site.rb reads to
+  assert exactly that on the built site.
+
+  The kind tag carries a per-kind modifier class, so a card without an image
+  still has a block of colour that says what kind of work it was.
+
   Translation. A Project's own text (title, Role, summary) comes from
   `translations.<lang>` when it has one, and the card is translated whole: the
   linter requires a translation to carry both Role and summary. With none, on a
@@ -23,6 +36,9 @@
 {%- endcomment -%}
 {%- assign project = include.project -%}
 {%- assign strings = site.data.portfolio.strings[include.lang] -%}
+{%- assign visibility = project.visibility | default: "public" -%}
+{%- assign confidential = false -%}
+{%- if visibility == "confidential" -%}{%- assign confidential = true -%}{%- endif -%}
 {%- assign text = project -%}
 {%- assign text_lang = nil -%}
 {%- assign fallback = false -%}
@@ -34,14 +50,21 @@
     {%- assign text_lang = ' lang="en"' -%}
   {%- endif -%}
 {%- endif -%}
-<article class="project-card{% if fallback %} project-card--fallback{% endif %}" id="project-{{ project.id }}">
-  <p class="project-card__kind">{{ site.data.portfolio.kinds[project.kind][include.lang] }}</p>
+<article class="project-card{% if fallback %} project-card--fallback{% endif %}" id="project-{{ project.id }}" data-visibility="{{ visibility }}">
+  {%- if project.image and confidential == false %}
+  <img class="project-card__image" src="{{ project.image.src | relative_url }}" alt="{{ project.image.alt }}" loading="lazy">
+  {%- endif %}
+  <p class="project-card__kind project-card__kind--{{ project.kind }}">{{ site.data.portfolio.kinds[project.kind][include.lang] }}</p>
   <h3 class="project-card__title"{{ text_lang }}>{{ text.title | default: project.title }}</h3>
   {%- if fallback %}
   <p class="project-card__fallback">{{ strings.fallback_notice }}</p>
   {%- endif %}
   <p class="project-card__summary"{{ text_lang }}>{{ text.summary }}</p>
   <dl class="project-card__facts">
+    {%- if confidential %}
+    <dt>{{ strings.client_label }}</dt>
+    <dd>{{ project.sector }}, {{ project.region }}</dd>
+    {%- endif %}
     <dt>{{ strings.role_label }}</dt>
     <dd class="project-card__role"{{ text_lang }}>{{ text.role }}</dd>
     <dt>{{ strings.services_label }}</dt>
@@ -57,11 +80,49 @@
     <dd>{{ project.stack | join: ", " }}</dd>
     {%- endif %}
   </dl>
-  {%- if project.links %}
+  {%- if project.contributions %}
+  <p class="project-card__subheading">{{ strings.contributions_label }}</p>
+  <ul class="project-card__contributions">
+    {%- for contribution in project.contributions %}
+    {%- if confidential %}
+    <li>{{ contribution.title }}</li>
+    {%- else %}
+    <li><a class="project-card__link" data-link-type="pr" href="{{ contribution.url }}">{{ contribution.title }}</a></li>
+    {%- endif %}
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  {%- if project.testimonial %}
+  <figure class="project-card__testimonial">
+    <blockquote><p>{{ project.testimonial.quote | escape }}</p></blockquote>
+    <figcaption>{{ project.testimonial.attribution | escape }}</figcaption>
+  </figure>
+  {%- endif %}
+  {%- if project.related_posts %}
+  <p class="project-card__subheading">{{ strings.related_label }}</p>
+  <ul class="project-card__related">
+    {%- for slug in project.related_posts %}
+    {%- assign post = site.posts | where: "slug", slug | first %}
+    {%- if post %}
+    <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+    {%- endif %}
+    {%- endfor %}
+  </ul>
+  {%- endif %}
+  {%- assign shown_links = project.links | default: empty -%}
+  {%- if confidential -%}
+    {%- assign shown_links = empty -%}
+  {%- elsif visibility == "private" -%}
+    {%- assign shown_links = shown_links | where_exp: "link", "link.type != 'code'" -%}
+  {%- endif -%}
+  {%- if shown_links.size > 0 %}
   <p class="project-card__links">
-    {%- for link in project.links %}
-    <a class="project-card__link" href="{{ link.url }}">{{ strings.links[link.type] }}<span class="visually-hidden"> ({{ project.title }})</span></a>
+    {%- for link in shown_links %}
+    <a class="project-card__link" data-link-type="{{ link.type }}" href="{{ link.url }}">{{ strings.links[link.type] }}<span class="visually-hidden"> ({{ project.title }})</span></a>
     {%- endfor %}
   </p>
+  {%- endif %}
+  {%- if visibility == "private" %}
+  <p class="project-card__on-request">{{ strings.private_note }} <a href="#portfolio-cta-heading">{{ strings.private_note_link }}<span class="visually-hidden"> ({{ project.title }})</span></a></p>
   {%- endif %}
 </article>
