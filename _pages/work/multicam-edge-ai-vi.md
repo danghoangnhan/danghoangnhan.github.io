@@ -21,7 +21,7 @@ Tôi muốn có một nền tảng duy nhất chạy toàn bộ camera của m�
 
 **Phát hiện, theo dõi, đếm và tư thế.** Phần phát hiện dùng YOLOv8, mọi kích cỡ từ nano đến extra-large, với ngưỡng confidence và IoU tùy chỉnh. ByteTrack gán cho mỗi đối tượng một ID ổn định trong camera của nó, và bộ đếm biến các track đó thành số đếm theo vạch (line-crossing) và theo vùng (zone) cho từng camera. Một module ước lượng tư thế phát hiện các điểm mốc cơ thể theo chuẩn COCO trên cùng các khung hình.
 
-**Thiết kế cho edge.** Mô hình được xuất sang ONNX và TensorRT, và nền tảng có sẵn Docker image cho NVIDIA Jetson Nano, Xavier và Orin. Ngoài ra còn có phần tích hợp DeepStream, chạy pipeline dưới dạng các bước GStreamer và nvinfer được tăng tốc phần cứng. Một module nhận diện phần cứng kiểm tra thiết bị có những bộ tăng tốc nào (CUDA, TensorRT, ONNX Runtime), để cùng một mã nguồn chọn đúng hướng chạy trên GPU máy trạm hay trên Jetson.
+**Thiết kế cho edge.** Mô hình được xuất sang ONNX và TensorRT, và nền tảng có sẵn Docker image cho NVIDIA Jetson Orin. Ngoài ra còn có phần tích hợp DeepStream, chạy pipeline dưới dạng các bước GStreamer và nvinfer được tăng tốc phần cứng. Một module nhận diện phần cứng kiểm tra thiết bị có những bộ tăng tốc nào (CUDA, TensorRT, ONNX Runtime), để cùng một mã nguồn chọn đúng hướng chạy trên GPU máy trạm hay trên Jetson.
 
 ## Triển khai và giám sát
 
@@ -31,7 +31,7 @@ Mọi thứ được đóng gói bằng Docker Compose. Profile cơ bản chỉ 
 
 ## Vai trò của tôi
 
-Đây là dự án của riêng tôi, và tôi xây dựng nó từ đầu đến cuối với vai trò lập trình viên chính: runtime đa camera, các module phát hiện, theo dõi, đếm và ước lượng tư thế, các hướng chạy ONNX, TensorRT và DeepStream cho Jetson, API, cùng phần thiết lập Docker và giám sát.
+Đây là dự án của riêng tôi, và tôi tự xây dựng nó từ đầu đến cuối: runtime đa camera, các module phát hiện, theo dõi, đếm và ước lượng tư thế, các hướng chạy ONNX, TensorRT và DeepStream cho Jetson, API, cùng phần thiết lập Docker và giám sát.
 
 ## Kết quả
 

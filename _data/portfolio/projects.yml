@@ -51,11 +51,13 @@
     - type: code
       url: https://github.com/danghoangnhan/sahi.rs
   related_posts: [intersection-over-union, non-max-suppression]
-- id: clinical-advisor
-  title: Clinical Advisor
-  kind: own
-  visibility: private
-  role: Author
+- id: clinical-literature-assistant
+  title: Clinical literature assistant
+  kind: client
+  visibility: confidential
+  sector: Healthcare
+  region: Taiwan
+  role: Lead developer
   summary: >-
     Answering a clinical question from Traditional Chinese Medicine literature
     means reading through stacks of papers. I built a platform that takes in
@@ -106,7 +108,7 @@
   kind: own
   featured: true
   visibility: private
-  role: Lead developer
+  role: Author
   summary: >-
     Counting people and vehicles across several cameras usually means one
     fragile script per camera. I built a multi-camera edge platform that
@@ -120,7 +122,7 @@
   related_posts: [yolo-algorithm-end-to-end, non-max-suppression]
   translations:
     vi:
-      role: Lập trình viên chính
+      role: Tác giả
       summary: >-
         Đếm người và phương tiện qua nhiều camera thường có nghĩa là mỗi camera
         một script riêng, dễ hỏng. Tôi xây dựng một nền tảng edge đa camera
@@ -129,7 +131,7 @@
         ONNX và TensorRT cho NVIDIA Jetson, và báo cáo thống kê theo từng camera
         qua API và metrics Prometheus.
     zh-TW:
-      role: 主要開發者
+      role: 作者
       summary: >-
         跨多支攝影機計數人與車輛，往往意味著每支攝影機各跑一支脆弱的腳本。我打造了一個多攝影機邊緣平台：以
         YOLOv8 與 ByteTrack 在每路 RTSP 串流上偵測、追蹤並計數物件，讓多支攝影機共用偵測器，將模型匯出為
@@ -176,7 +178,7 @@
 - id: tongue-diagnosis
   title: Tongue-Diagnosis
   kind: research
-  role: Developer, university AI lab
+  role: Lead developer, university AI lab
   summary: >-
     A research proof of concept for AI-assisted tongue analysis in
     Traditional Chinese Medicine. I built the pipeline that runs a tongue
@@ -260,7 +262,7 @@
     to collect. I wrote a generator that draws synthetic seals in mainland
     and Taiwan styles, with curved text, realistic degradation and exact
     polygon labels, exported for PaddleOCR, COCO, YOLO and MMOCR.
-  date: 2026-05-21
+  date: 2026-03-23
   services: [computer-vision]
   stack: [Python, Pillow, OpenCV]
   links:
