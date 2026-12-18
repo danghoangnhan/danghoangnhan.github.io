@@ -10,7 +10,8 @@
 # empty heading on one language's page.
 #
 # nav_label: the Work item in the site menu. Localised on that language's
-# Portfolio page only; everywhere else the menu stays English (en.nav_label).
+# Portfolio page and Case studies; everywhere else the menu stays English
+# (en.nav_label).
 # fallback_notice: shown on a Project card that has no text in the page's
 # language and is therefore rendered in English. Never shown on the English
 # page; the English value is there to keep the blocks the same shape.
