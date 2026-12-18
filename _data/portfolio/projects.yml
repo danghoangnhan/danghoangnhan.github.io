@@ -83,6 +83,7 @@
 - id: multicam-edge-ai
   title: multicam-edge-ai
   kind: own
+  featured: true
   visibility: private
   role: Lead developer
   summary: >-
@@ -96,6 +97,22 @@
   services: [computer-vision, edge-ai]
   stack: [Python, YOLOv8, ByteTrack, TensorRT, DeepStream, NVIDIA Jetson, FastAPI, Prometheus, Grafana]
   related_posts: [yolo-algorithm-end-to-end, non-max-suppression]
+  translations:
+    vi:
+      role: Lập trình viên chính
+      summary: >-
+        Đếm người và phương tiện qua nhiều camera thường có nghĩa là mỗi camera
+        một script riêng, dễ hỏng. Tôi xây dựng một nền tảng edge đa camera
+        phát hiện, theo dõi và đếm đối tượng trên từng luồng RTSP bằng YOLOv8
+        và ByteTrack, dùng chung detector giữa các camera, xuất mô hình sang
+        ONNX và TensorRT cho NVIDIA Jetson, và báo cáo thống kê theo từng camera
+        qua API và metrics Prometheus.
+    zh:
+      role: 主要開發者
+      summary: >-
+        跨多支攝影機計數人與車輛，往往意味著每支攝影機各跑一支脆弱的腳本。我打造了一個多攝影機邊緣平台：以
+        YOLOv8 與 ByteTrack 在每路 RTSP 串流上偵測、追蹤並計數物件，讓多支攝影機共用偵測器，將模型匯出為
+        ONNX 與 TensorRT 以部署到 NVIDIA Jetson，並透過 API 與 Prometheus 指標回報每支攝影機的統計資料。
 - id: pathway-connectors
   title: Pathway connectors for SQL Server and RabbitMQ
   kind: open-source
