@@ -1,4 +1,5 @@
 ---
+published: false
 layout: case-study
 project: archagent
 title: "Phân tích dự án: ArchAgent, từ một yêu cầu hay bản phác thảo đến ngôi nhà 3D"

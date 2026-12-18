@@ -191,6 +191,16 @@ grep -q 'lang="en"' <<<"$(card fixture-grouped)$(card fixture-extras)" \
   && fail "/work/ marks English text as lang=\"en\" (the page already is)"
 echo "ok"
 
+echo "== a hidden Project has no card, and its unpublished Case study no page"
+# fixture-hidden is Featured and the newest, so unfiltered it would lead every
+# Portfolio page and the llm-rag Service list (checked by the order above and
+# the Service lists below); here, nothing names it at all.
+for prefix in "" /vi /zh; do
+  ! grep -q 'fixture-hidden' "$work/site$prefix/work/index.html" || fail "$prefix/work/ names the hidden Project"
+done
+[ ! -e "$work/site/work/fixture-hidden" ] || fail "the unpublished Case study of the hidden Project was built"
+echo "ok"
+
 echo "== each Service links the Projects tagged with it"
 # From script/fixtures/portfolio/projects.yml: the card anchors each Service
 # lists on every language's Portfolio page, in card order.

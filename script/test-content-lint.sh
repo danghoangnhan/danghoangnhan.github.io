@@ -185,6 +185,24 @@ featured en vi zh
 cp "$case_studies/fixture-featured-vi.md" "$work/tree/_pages/fixture-featured-vi-copy.md"
 expect_fail "two vi Case studies of one Project" "Case studies of fixture-featured: more than one in vi"
 
+# Hiding a Project takes it off the site and keeps its drafts: `hidden: true` on
+# the Project, `published: false` on each of its Case studies. A published Case
+# study of a hidden Project is a page no card links to; an unpublished one of a
+# visible Featured project is a card with no Case study.
+unpublish() { sed -i '1a published: false' "$@"; }
+featured en vi zh
+mutate 'ps.last["hidden"] = true'
+unpublish "$work/tree/_pages"/fixture-featured*.md
+expect_pass "hidden Featured project whose Case studies are unpublished"
+featured en vi zh
+mutate 'ps.last["hidden"] = true'
+unpublish "$work/tree/_pages"/fixture-featured.md "$work/tree/_pages"/fixture-featured-vi.md
+expect_fail "hidden Project with a published Case study" "fixture-featured-zh.md: Case study of fixture-featured is published, but the Project is hidden"
+featured en vi zh
+unpublish "$work/tree/_pages"/fixture-featured-zh.md
+expect_fail "Featured project whose zh Case study is unpublished" "(fixture-featured): Featured project has no Case study in zh-TW"
+break_one "hidden that is not a boolean" 'p["hidden"] = "yes"' "hidden: must be true or false"
+
 # Broken data files are reported, not raised.
 base
 printf 'own: [unclosed\n' > "$work/tree/_data/portfolio/kinds.yml"

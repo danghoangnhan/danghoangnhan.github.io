@@ -55,8 +55,13 @@ layout: default
       `featured:` and `date:` so adding a Project never means renumbering the
       others. There is deliberately no sort field; give two Projects different
       dates to order them. The Services list and the cards share it.
+
+      A Project with `hidden: true` is left out of both: it is kept in the data
+      to come back later, and its Case studies carry `published: false`
+      (script/lint-content.rb checks the pair).
     {%- endcomment -%}
-    {%- assign by_date = site.data.portfolio.projects | sort: "date" | reverse -%}
+    {%- assign shown = site.data.portfolio.projects | where_exp: "project", "project.hidden != true" -%}
+    {%- assign by_date = shown | sort: "date" | reverse -%}
     {%- assign featured = by_date | where: "featured", true -%}
     {%- assign others = by_date | where_exp: "project", "project.featured != true" -%}
     {%- assign ordered = featured | concat: others -%}

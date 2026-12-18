@@ -90,3 +90,12 @@
       url: https://example.test/pr/2
     - title: Third contribution
       url: https://example.test/pr/3
+- id: fixture-hidden
+  title: Hidden project
+  kind: own
+  featured: true
+  hidden: true
+  role: Author
+  summary: Hidden, so on no Portfolio page, although Featured and the newest.
+  date: 2026-01-01
+  services: [llm-rag]

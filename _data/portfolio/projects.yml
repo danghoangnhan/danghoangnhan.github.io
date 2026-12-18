@@ -66,6 +66,9 @@
   services: [llm-rag]
   stack: [Python, Gemini 2.5, Google ADK, pgvector, Celery, Vue, TypeScript]
 - id: archagent
+  # Hidden for now (Daniel, 2026-12-18): delete this line, and published: false
+  # from _pages/work/archagent*.md, to show it again.
+  hidden: true
   title: ArchAgent
   kind: own
   featured: true

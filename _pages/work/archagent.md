@@ -1,4 +1,5 @@
 ---
+published: false
 layout: case-study
 project: archagent
 title: "Case study: ArchAgent, from a prompt or sketch to a 3D house"

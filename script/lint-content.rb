@@ -349,6 +349,8 @@ portfolio_languages = nil
 # nil when the tree has no Portfolio data, so those checks are skipped too.
 project_ids = nil
 featured_ids = []
+# Hidden Projects: on no Portfolio page, with every Case study unpublished.
+hidden_ids = []
 PROJECTS = File.join(PORTFOLIO, "projects.yml")
 if File.exist?(PROJECTS)
   # A missing, malformed or wrongly shaped data file is reported, not raised: a
@@ -564,7 +566,17 @@ if File.exist?(PROJECTS)
     # a Case study in each. Its card falling back to English on the vi and zh
     # pages would put the one untranslated card first, above the translated
     # Case study it links to.
-    if project["featured"] == true
+    # `hidden: true` takes a Project off every Portfolio page and keeps its
+    # data, so it comes back by deleting one line. Anything but a boolean
+    # would be read by Liquid as hidden or not by accident.
+    unless [nil, true, false].include?(project["hidden"])
+      fail_with.("hidden: must be true or false (found #{project['hidden'].inspect})")
+    end
+    hidden_ids << id if project["hidden"] == true && !id.empty?
+
+    # A hidden Project leads no page, so its Featured rules wait until it is
+    # shown again (its Case studies are checked for being unpublished below).
+    if project["featured"] == true && project["hidden"] != true
       featured_ids << id unless id.empty?
       (portfolio_languages - ["en"]).each do |code|
         fail_with.("Featured project has no #{code} translation") unless translations[code].is_a?(Hash)
@@ -586,7 +598,7 @@ end
 # og:locale en_US to every link preview. Unlike posts, `lang:` is therefore
 # required here.
 PORTFOLIO_LAYOUTS = %w[portfolio case-study].freeze
-# Case study pages by the Project they tell: { id => [[where, lang, ref], ...] }.
+# Case study pages by the Project they tell: { id => [[where, lang, ref, published], ...] }.
 case_studies = Hash.new { |hash, key| hash[key] = [] }
 Dir.glob(File.join(ROOT, "_pages", "**", "*.{md,markdown,html}")).sort.each do |path|
   front, = split_front_matter(File.read(path, encoding: "UTF-8"))
@@ -605,7 +617,7 @@ Dir.glob(File.join(ROOT, "_pages", "**", "*.{md,markdown,html}")).sort.each do |
     elsif project_ids && !project_ids.include?(project)
       failures << Failure.new(where, "project: #{project} is not a Project in _data/portfolio/projects.yml")
     else
-      case_studies[project] << [where, lang, front["ref"].to_s.strip]
+      case_studies[project] << [where, lang, front["ref"].to_s.strip, front["published"] != false]
     end
   end
 
@@ -631,10 +643,21 @@ end
 # leave the card unable to say which is the Case study.
 if project_ids
   featured_ids.each do |id|
-    present = case_studies[id].map { |_, lang, _| lang }
+    # Only a published Case study is one the card can link to.
+    present = case_studies[id].select { |page| page[3] }.map { |_, lang, _| lang }
     (portfolio_languages - present).each do |code|
       failures << Failure.new("_data/portfolio/projects.yml (#{id})", "Featured project has no Case study in #{code} " \
                                                                        "(a page with layout: case-study, project: #{id}, lang: #{code})")
+    end
+  end
+  # A Case study of a hidden Project would be a page no card links to, still
+  # in the sitemap and the language switcher. Hiding keeps it as a draft.
+  hidden_ids.each do |id|
+    case_studies[id].each do |where, _, _, published|
+      next unless published
+
+      failures << Failure.new(where, "Case study of #{id} is published, but the Project is hidden " \
+                                     "(add published: false, or remove hidden: from the Project)")
     end
   end
   case_studies.each do |id, pages|
