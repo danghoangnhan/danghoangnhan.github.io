@@ -4,9 +4,25 @@
 # Required: id (unique; lowercase letters, digits and hyphens), title, kind (a
 # key of kinds.yml), role, summary (one or two sentences: the problem and the
 # outcome), date (YYYY-MM-DD, unquoted; when the work was done), services (one
-# or more keys of services.yml). Cards render in file order for now.
-# Optional: stack (list), links (list of {type, url}; type is a key of
-# `links:` in strings.yml).
+# or more keys of services.yml).
+# Optional:
+#   stack          list of technologies.
+#   links          list of {type, url}; type is a key of `links:` in strings.yml.
+#   featured       true to show the card before all others (see ticket 06).
+#   visibility     public (the default), private or confidential:
+#                    private       the repository is private: no code link; the
+#                                  card offers a demo or walkthrough on request.
+#                    confidential  under NDA: also needs `sector:` and `region:`,
+#                                  shown in place of the client; no links,
+#                                  contributions or image at all.
+#   image          {src, alt}: a screenshot or diagram; src is site-absolute.
+#   testimonial    {quote, attribution}: verbatim, never paraphrased; the
+#                  attribution is a name or an anonymised role.
+#   related_posts  list of post slugs (the filename after the date).
+#   contributions  list of {title, url}: merged pull requests, for one card
+#                  that groups several minor open-source contributions.
+#
+# Order is derived, never written: Featured first, then newest `date:` first.
 #
 # script/lint-content.rb enforces all of the above. Content rules: first
 # person, figures only when Daniel can stand behind them, no prices.
@@ -25,3 +41,17 @@
   links:
     - type: code
       url: https://github.com/danghoangnhan/sahi.rs
+- id: clinical-advisor
+  title: Clinical Advisor
+  kind: own
+  visibility: private
+  role: Author
+  summary: >-
+    Answering a clinical question from Traditional Chinese Medicine literature
+    means reading through stacks of papers. I built a platform that takes in
+    the PDFs and answers questions with cited sources and an evidence grade,
+    then drafts a structured clinical report, using retrieval over pgvector
+    and a pipeline of Gemini agents.
+  date: 2026-11-08
+  services: [llm-rag]
+  stack: [Python, Gemini 2.5, Google ADK, pgvector, Celery, Vue, TypeScript]

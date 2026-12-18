@@ -5,6 +5,7 @@
 // secondary text, the AA-contrast grey); dark ones match _dark.scss. Both are restated rather than imported because those partials keep
 // their palettes private, as _resume-embed.scss does.
 
+@use "sass:list";
 @use "theme-scope" as *;
 
 $rule: #eaeaea;
@@ -79,12 +80,45 @@ $cards-bp: 768px;
   flex-direction: column;
 }
 
+// The kind tag is a tinted pill, one colour per Project kind, so a card with no
+// image still opens on a deliberate block of colour. Text on tint is dark
+// enough for AA contrast in both themes. Keys are those of
+// _data/portfolio/kinds.yml; a kind missing here falls back to the plain grey.
+$kind-colours: (
+  own: (#e6f0fa, #0a3d6b, #79c0ff),
+  open-source: (#e7f5e9, #1b5e20, #7ee787),
+  client: (#fff1df, #7a4100, #ffa657),
+  research: (#f3e9fd, #5b2a86, #d2a8ff),
+);
+
 .project-card__kind {
-  margin: 0 0 0.4rem;
+  align-self: flex-start;
+  margin: 0 0 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: $rule;
   color: $muted;
   font-size: 0.7rem;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+}
+
+@each $kind, $colours in $kind-colours {
+  .project-card__kind--#{$kind} {
+    background: list.nth($colours, 1);
+    color: list.nth($colours, 2);
+  }
+}
+
+// Optional screenshot or diagram, full card width above the kind tag.
+.project-card__image {
+  display: block;
+  width: calc(100% + 2.5rem);
+  max-width: none;
+  height: auto;
+  margin: -1.25rem -1.25rem 1rem;
+  border-radius: 8px 8px 0 0;
 }
 
 .project-card__title {
@@ -127,6 +161,50 @@ $cards-bp: 768px;
   font-size: 0.75rem;
   color: $accent;
   white-space: nowrap;
+}
+
+.project-card__subheading {
+  margin: 0.4rem 0 0.2rem;
+  color: $muted;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.project-card__contributions,
+.project-card__related {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.project-card__testimonial {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid $rule;
+
+  blockquote {
+    margin: 0;
+    font-style: italic;
+  }
+
+  blockquote p {
+    margin: 0 0 0.3rem;
+  }
+
+  figcaption {
+    color: $muted;
+    font-size: 0.85rem;
+
+    &::before {
+      content: "— ";
+    }
+  }
+}
+
+.project-card__on-request {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
 }
 
 // Pushed to the foot so links line up across cards of different lengths.
@@ -191,8 +269,25 @@ $cards-bp: 768px;
 
   .portfolio-services__summary,
   .project-card__kind,
-  .project-card__facts dt {
+  .project-card__facts dt,
+  .project-card__subheading,
+  .project-card__testimonial figcaption {
     color: $dark-text-muted;
+  }
+
+  .project-card__kind {
+    background: $dark-rule;
+  }
+
+  @each $kind, $colours in $kind-colours {
+    .project-card__kind--#{$kind} {
+      background: rgba(list.nth($colours, 3), 0.12);
+      color: list.nth($colours, 3);
+    }
+  }
+
+  .project-card__testimonial {
+    border-left-color: $dark-rule;
   }
 
   .project-card,

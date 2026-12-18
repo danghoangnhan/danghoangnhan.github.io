@@ -19,6 +19,13 @@ en:
   role_label: My role
   services_label: Services
   stack_label: Stack
+  client_label: Client
+  contributions_label: Merged contributions
+  related_label: Related posts
+  private_note: >-
+    The code is private, but I can show you a demo or walk you through it on
+    request.
+  private_note_link: Ask me for a demo
   links:
     code: Code
     demo: Demo
