@@ -6,7 +6,14 @@
 # outcome), date (YYYY-MM-DD, unquoted; when the work was done), services (one
 # or more keys of services.yml). Cards render in file order for now.
 # Optional: stack (list), links (list of {type, url}; type is a key of
-# `links:` in strings.yml).
+# `links:` in strings.yml), translations (per language code from
+# _data/languages.yml: role and summary, both required, and title, optional):
+#
+#   translations:
+#     vi: {role: ..., summary: ...}
+#
+# Without a translation for a page's language the card shows in English,
+# marked as such.
 #
 # script/lint-content.rb enforces all of the above. Content rules: first
 # person, figures only when Daniel can stand behind them, no prices.

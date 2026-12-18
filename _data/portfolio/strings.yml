@@ -4,7 +4,21 @@
 #
 # links: labels for each kind of Project link. These keys are also the set of
 # link types a Project may use; script/lint-content.rb fails on any other.
+#
+# English is the reference block: script/lint-content.rb fails when another
+# language lacks any key English has, so a missing label cannot render as an
+# empty heading on one language's page.
+#
+# nav_label: the Work item in the site menu. Localised on that language's
+# Portfolio page only; everywhere else the menu stays English (en.nav_label).
+# fallback_notice: shown on a Project card that has no text in the page's
+# language and is therefore rendered in English. Never shown on the English
+# page; the English value is there to keep the blocks the same shape.
+# date_format: strftime, with no %B or %b. Month names would come out in
+# English whatever the page's language, so vi and zh spell the date with numbers.
+# resume: the résumé is English only, so other languages say so.
 en:
+  nav_label: Work
   intro: >-
     I'm Daniel Du, an AI software engineer based in Taiwan. I build
     computer-vision systems, LLM applications and the data pipelines behind
@@ -19,6 +33,7 @@ en:
   role_label: My role
   services_label: Services
   stack_label: Stack
+  fallback_notice: Shown in English.
   links:
     code: Code
     demo: Demo
@@ -32,3 +47,58 @@ en:
   linkedin: LinkedIn
   github: GitHub
   resume: Résumé
+vi:
+  nav_label: Dự án
+  intro: >-
+    Tôi là Daniel Du, kỹ sư phần mềm AI sống và làm việc tại Đài Loan. Tôi xây
+    dựng hệ thống thị giác máy tính, ứng dụng LLM và các pipeline dữ liệu phía
+    sau chúng, và đưa chúng đi từ nguyên mẫu đến hệ thống chạy thực tế. Nếu bạn
+    có một bài toán cần một mô hình được đưa vào sản phẩm chứ không chỉ nằm
+    trong notebook, tôi rất muốn được nghe về nó.
+  available_now: Sẵn sàng nhận dự án mới ngay bây giờ
+  available_from: Có thể nhận dự án mới từ ngày
+  date_format: "%-d tháng %-m, %Y"
+  services_heading: Tôi có thể giúp gì cho bạn
+  projects_heading: Dự án
+  role_label: Vai trò của tôi
+  services_label: Dịch vụ
+  stack_label: Công nghệ
+  fallback_notice: Dự án này hiện chỉ có bản tiếng Anh.
+  links:
+    code: Mã nguồn
+    demo: Bản demo
+    pr: Pull request đã được merge
+  cta_heading: Bắt đầu trao đổi
+  cta_text: >-
+    Hãy cho tôi biết bạn đang xây dựng gì và đang vướng ở đâu, rồi chúng ta
+    cùng xem tôi có phải là người phù hợp với công việc đó hay không.
+  cta_button: Gửi email cho tôi về dự án của bạn
+  inquiry_subject: "Trao đổi về dự án"
+  linkedin: LinkedIn
+  github: GitHub
+  resume: CV (tiếng Anh)
+zh:
+  nav_label: 作品
+  intro: >-
+    我是 Daniel Du，在台灣工作的 AI 軟體工程師。我打造電腦視覺系統、LLM 應用，以及支撐它們的資料管線，並把它們從原型一路帶到正式上線。如果您的問題需要的是真正上線運作的模型，而不只是一份 notebook，很期待聽您聊聊。
+  available_now: 目前可承接新案
+  available_from: 可開始承接新案日期
+  date_format: "%Y年%-m月%-d日"
+  services_heading: 我能為您做什麼
+  projects_heading: 專案
+  role_label: 我的角色
+  services_label: 服務項目
+  stack_label: 技術
+  fallback_notice: 此專案目前僅提供英文版。
+  links:
+    code: 程式碼
+    demo: 示範
+    pr: 已合併的 Pull Request
+  cta_heading: 開始聊聊
+  cta_text: >-
+    告訴我您正在打造什麼、卡在哪裡，我們可以一起評估我是否適合這份工作。
+  cta_button: 寫信告訴我您的專案
+  inquiry_subject: "專案洽詢"
+  linkedin: LinkedIn
+  github: GitHub
+  resume: 履歷（英文）

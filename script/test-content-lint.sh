@@ -3,8 +3,8 @@
 # Tests for script/lint-content.rb, by the CONTENT_LINT_ROOT override.
 #
 # The base tree is script/fixtures/content-lint/base (one valid post) plus this
-# repo's real _data/, so the Project data that ships is the data under test and
-# must lint clean. Each case then breaks exactly one thing in a copy of that tree
+# repo's real _data/ and _pages/, so the Project data and Portfolio pages that
+# ship are the data under test and must lint clean. Each case then breaks exactly one thing in a copy of that tree
 # and asserts the linter fails with the expected message. A check nobody has ever
 # seen fail is not a guardrail.
 #
@@ -24,6 +24,7 @@ base() {
   mkdir -p "$work/tree"
   cp -R "$repo/script/fixtures/content-lint/base/." "$work/tree/"
   cp -R "$repo/_data" "$work/tree/_data"
+  cp -R "$repo/_pages" "$work/tree/_pages"
 }
 
 # mutate RUBY: run RUBY with `ps` (all Projects) and `p` (the first) bound.
@@ -79,6 +80,40 @@ break_one "id that is not URL-safe"     'p["id"] = "Sahi RS"'           "must be
 break_one "duplicate Project id"        'ps << Marshal.load(Marshal.dump(p))'                   "duplicate Project id"
 break_one "link with undefined type"    'p["links"] = [{"type" => "fax", "url" => "https://example.test/"}]' "link type: fax is not defined"
 break_one "link without a url"          'p["links"] = [{"type" => "code"}]' "has a code link with no url"
+break_one "translation in an undefined language" 'p["translations"] = {"fr" => {"role" => "Auteur", "summary" => "Un résumé."}}' "translation fr is not a language in _data/languages.yml"
+break_one "translation without a summary" 'p["translations"] = {"vi" => {"role" => "Tác giả"}}' "translation vi has no summary"
+
+# Portfolio pages: the front matter of a real page, edited with sed.
+break_page() { # name, page file, sed expression, expected message
+  base
+  sed -i "$3" "$work/tree/_pages/$2"
+  expect_fail "$1" "$4"
+}
+break_page "Portfolio page whose locale does not match its lang" work-vi.md 's/^locale: .*/locale: zh_TW/' "lang: vi requires locale: vi_VN (found zh_TW)"
+break_page "Portfolio page without a locale" work-zh.md '/^locale:/d' "lang: zh requires locale: zh_TW (found nothing)"
+break_page "Portfolio page without a lang" work.md '/^lang:/d' "a Portfolio page needs lang: and locale:"
+break_page "Portfolio page in an undefined language" work-vi.md 's/^lang: .*/lang: fr/' "lang: fr is not a key in _data/languages.yml"
+
+# Every language in strings.yml has every label: a kind, a Service or a link
+# type without one renders as an empty tag on that language's page.
+# break_data FILE RUBY: run RUBY with `d` bound to _data/portfolio/FILE.
+break_data() { # name, file, ruby mutation, expected message
+  base
+  ruby -ryaml -rdate -e '
+    f = ARGV[0]
+    d = YAML.safe_load_file(f, permitted_classes: [Date], aliases: true)
+    eval(ARGV[1])
+    File.write(f, d.to_yaml)
+  ' "$work/tree/_data/portfolio/$2" "$3"
+  expect_fail "$1" "$4"
+}
+break_data "kind without a vi label"     kinds.yml    'd["research"].delete("vi")'                 "kind research has no vi label"
+break_data "Service without a zh name"   services.yml 'd["edge-ai"]["zh"].delete("name")'          "Service edge-ai has no zh name"
+break_data "Service without a vi block"  services.yml 'd["llm-rag"].delete("vi")'                  "Service llm-rag has no vi name"
+break_data "link type without a zh label" strings.yml 'd["zh"]["links"].delete("pr")'              "zh has no label for links.pr"
+break_data "UI string missing in vi"     strings.yml  'd["vi"].delete("fallback_notice")'          "vi has no label for fallback_notice"
+break_data "strings.yml in an undefined language" strings.yml 'd["fr"] = d["en"]'                 "strings.yml: fr is not a language in _data/languages.yml"
+break_data "Portfolio page with no strings.yml block" strings.yml 'd.delete("vi")' "lang: vi has no block in _data/portfolio/strings.yml"
 
 # Broken data files are reported, not raised.
 base

@@ -214,13 +214,25 @@
             {%- comment -%}
               Work: the Portfolio. Active on every language version of it, which
               is why this tests the layout rather than a URL.
+
+              On a Portfolio page the label is in that page's language (Dự án,
+              作品) and the link goes to that language's version; everywhere else
+              the menu is English, like the rest of the site chrome. Both come
+              from _data/portfolio/strings.yml; script/check-site.rb asserts the
+              label on the built site.
             {%- endcomment %}
+            {%- assign work_lang = 'en' -%}
+            {%- assign work_url = '/work/' -%}
+            {%- if page.layout == 'portfolio' -%}
+              {%- assign work_lang = page.lang | default: 'en' -%}
+              {%- assign work_url = page.url -%}
+            {%- endif %}
             <li class="nav-item">
               <a
                 class="nav-link{% if page.layout == 'portfolio' %} active{% endif %}"
                 {% if page.layout == 'portfolio' %}aria-current="page"{% endif %}
-                href="{{ '/work/' | relative_url }}"
-                >Work</a
+                href="{{ work_url | relative_url }}"
+                >{{ site.data.portfolio.strings[work_lang].nav_label }}</a
               >
             </li>
 

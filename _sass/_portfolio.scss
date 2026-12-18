@@ -93,6 +93,16 @@ $cards-bp: 768px;
   font-weight: 700;
 }
 
+// "Shown in English" on an untranslated card (translated pages only). Quiet,
+// but text, not an icon: it is the only thing telling the reader why the card
+// changed language.
+.project-card__fallback {
+  margin: 0 0 0.6rem;
+  color: $muted;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
 .project-card__facts {
   margin: 0.5rem 0 0;
   font-size: 0.9rem;
@@ -191,6 +201,7 @@ $cards-bp: 768px;
 
   .portfolio-services__summary,
   .project-card__kind,
+  .project-card__fallback,
   .project-card__facts dt {
     color: $dark-text-muted;
   }

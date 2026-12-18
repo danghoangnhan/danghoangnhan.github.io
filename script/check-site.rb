@@ -17,7 +17,18 @@
 #   - exactly one x-default, pointing at a member of the set;
 #   - the visible switcher links every sibling except the page itself, by native
 #     name from _data/languages.yml, with matching `lang` and `hreflang`;
-#   - a page with no alternates renders no switcher.
+#   - a page with no alternates renders no switcher;
+#   - og:locale is the locale _data/languages.yml gives the page's <html lang>.
+#
+# And the Portfolio's language versions:
+#
+#   - a Project card on a translated Portfolio page that shows the same summary
+#     as the English page's card is an English fallback: its text is marked
+#     lang="en" and it carries the "shown in English" notice in the page's
+#     language. A card whose text differs is a translation and carries neither;
+#   - the Work menu item reads the page language's nav_label from
+#     _data/portfolio/strings.yml on a Portfolio page, and English everywhere
+#     else.
 #
 # Dependency-free like the content linter, so it runs as `ruby script/check-site.rb`
 # with no bundler. The HTML is our own template output, so matching on its tags
@@ -44,6 +55,7 @@ require "uri"
 REPO = File.expand_path("..", __dir__)
 SITE = File.expand_path(ENV.fetch("SITE_CHECK_ROOT", File.join(REPO, "_site")))
 LANGUAGES = YAML.safe_load_file(File.join(REPO, "_data", "languages.yml"))
+PORTFOLIO_STRINGS = YAML.safe_load_file(File.join(REPO, "_data", "portfolio", "strings.yml"))
 
 expect_linked = []
 expect_unlinked = []
@@ -86,6 +98,17 @@ def file_for(path)
   candidates.find { |c| File.file?(c) }
 end
 
+# Visible text of an HTML fragment: tags dropped, whitespace collapsed.
+def text_of(fragment)
+  fragment.to_s.gsub(/<[^>]*>/, " ").gsub(/\s+/, " ").strip
+end
+
+# The first element in `html` with class `name`: its attributes and its text.
+def element(html, name)
+  match = html.match(%r{<(\w+)\b([^>]*\bclass="(?:[^"]*\s)?#{Regexp.escape(name)}(?:\s[^"]*)?"[^>]*)>(.*?)</\1\s*>}m)
+  match && attrs(match[2]).merge("text" => text_of(match[3]))
+end
+
 # Attributes of one tag, as a hash. Values are always double-quoted in our output.
 def attrs(tag)
   tag.scan(/([\w:-]+)="([^"]*)"/).to_h
@@ -93,11 +116,13 @@ end
 
 # alternates and x_defaults hold URL paths; origins the scheme://host:port each
 # link was on. problems are defects found while reading the tags themselves.
-Page = Struct.new(:file, :url, :html_lang, :alternates, :x_defaults, :origins, :switcher, :problems)
+Page = Struct.new(:file, :url, :html_lang, :og_locale, :alternates, :x_defaults, :origins, :switcher, :problems,
+                  :portfolio, :nav_work, :cards)
 
 def parse(file)
   html = File.read(file, encoding: "UTF-8")
   html_lang = html[/<html\b[^>]*\blang="([^"]*)"/, 1]
+  og_locale = html[/<meta\b[^>]*\bproperty="og:locale"[^>]*\bcontent="([^"]*)"/, 1]
 
   alternates = {}
   x_defaults = []
@@ -131,7 +156,25 @@ def parse(file)
   nav = html[%r{<nav\b[^>]*class="post-translations"[^>]*>.*?</nav>}m]
   switcher = nav&.scan(%r{<a\b([^>]*)>(.*?)</a>}m)&.map { |a, text| attrs(a).merge("text" => text.strip) }
 
-  Page.new(file, url_for(file), html_lang, alternates, x_defaults, origins.uniq, switcher, problems)
+  # Project cards by id: the fallback notice, and the summary and Role, the text
+  # a translation replaces.
+  cards = {}
+  html.scan(%r{<article\b([^>]*)>(.*?)</article>}m).each do |tag, body|
+    a = attrs(tag)
+    next unless a["class"].to_s.split.include?("project-card")
+
+    id = a["id"].to_s.delete_prefix("project-")
+    cards[id] = { "notice" => element(body, "project-card__fallback"),
+                  "text" => %w[project-card__summary project-card__role].filter_map { |c| element(body, c) } }
+  end
+
+  main_nav = html[%r{<nav\b[^>]*aria-label="Main"[^>]*>.*?</nav>}m].to_s
+  work_link = main_nav.scan(%r{<a\b([^>]*)>(.*?)</a\s*>}m).find { |a, _| attrs(a)["href"].to_s.end_with?("/work/") }
+  nav_work = work_link && text_of(work_link[1])
+  portfolio = html.match?(/<section\b[^>]*class="portfolio"/)
+
+  Page.new(file, url_for(file), html_lang, og_locale, alternates, x_defaults, origins.uniq, switcher, problems,
+           portfolio, nav_work, cards)
 end
 
 pages = Dir.glob(File.join(SITE, "**", "*.html")).sort.to_h { |f| [f, parse(f)] }
@@ -140,6 +183,26 @@ report = ->(page, msg) { errors << "#{page.url}: #{msg}" }
 
 pages.each_value do |page|
   page.problems.each { |p| report.(page, p) }
+
+  # og:locale is what a link preview believes the page's language is, and Open
+  # Graph wants the language_TERRITORY form from _data/languages.yml. A page
+  # that set `lang: vi` but kept the site default locale says en_US to every
+  # share, while telling a screen reader it is Vietnamese.
+  expected_locale = LANGUAGES.dig(page.html_lang, "locale")
+  if page.og_locale && expected_locale && page.og_locale != expected_locale
+    report.(page, "og:locale #{page.og_locale} does not match <html lang=\"#{page.html_lang}\">, expected #{expected_locale}")
+  end
+
+  # The Work menu item speaks the Portfolio page's language, and only there:
+  # the rest of the site chrome is English, and a localised label on a blog
+  # post would be one foreign word in an English menu.
+  if page.nav_work
+    label_lang = page.portfolio ? page.html_lang : "en"
+    expected_label = PORTFOLIO_STRINGS.dig(label_lang, "nav_label")
+    if expected_label && page.nav_work != expected_label
+      report.(page, "the Work menu item reads #{page.nav_work.inspect}, expected #{expected_label.inspect}")
+    end
+  end
   report.(page, "hreflang links span several origins: #{page.origins.sort.join(', ')}") if page.origins.size > 1
 
   if page.alternates.empty?
@@ -194,6 +257,35 @@ pages.each_value do |page|
     report.(page, "switcher link for #{lang} points at #{link['href']}, expected #{expected[lang]}") unless link["href"] == expected[lang]
     name = LANGUAGES.dig(lang, "name")
     report.(page, "switcher link for #{lang} reads #{link['text'].inspect}, expected #{name.inspect}") unless link["text"] == name
+  end
+end
+
+# Project cards against the English version of the same Portfolio page. The
+# English page is the reference: a card whose summary matches it is showing
+# English, which a reader of another language must be told about and a screen
+# reader must pronounce as English (lang="en").
+pages.each_value do |page|
+  next if page.cards.empty? || page.html_lang == "en"
+
+  english = (path = page.alternates["en"]) && (f = file_for(path)) && pages[f]
+  next unless english
+
+  notice = PORTFOLIO_STRINGS.dig(page.html_lang, "fallback_notice")
+  page.cards.each do |id, card|
+    reference = english.cards[id]
+    next unless reference
+
+    shows_english = card["text"].map { |t| t["text"] } == reference["text"].map { |t| t["text"] }
+    marked_english = !card["text"].empty? && card["text"].all? { |t| t["lang"] == "en" }
+    if card["notice"].nil?
+      report.(page, "card #{id} shows English text without the \"shown in English\" notice") if shows_english
+    elsif !shows_english
+      report.(page, "card #{id} has the \"shown in English\" notice, but shows a translation")
+    elsif !marked_english
+      report.(page, "card #{id} has the \"shown in English\" notice, but its text is not marked lang=\"en\"")
+    elsif notice && card["notice"]["text"] != notice
+      report.(page, "card #{id}: the notice reads #{card['notice']['text'].inspect}, expected #{notice.inspect}")
+    end
   end
 end
 

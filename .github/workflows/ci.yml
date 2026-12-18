@@ -50,8 +50,18 @@ jobs:
         # reject a non-reciprocal build, and it rebuilds the site in a scratch copy
         # with the translated page and post fixtures from script/fixtures/ to prove
         # the templates link both. Fixtures never reach the published _site.
+        #
+        # The three Portfolio pages must be linked to each other: without the
+        # --expect-linked lines, a build that dropped their shared `ref:` would
+        # pass, since a page with no alternates has nothing to be inconsistent
+        # about. The checker also compares their Project cards with the English
+        # page's, and checks the localised Work menu label and og:locale.
         run: |
-          ruby script/check-site.rb --expect-unlinked /about
+          ruby script/check-site.rb \
+            --expect-unlinked /about \
+            --expect-linked /work/ \
+            --expect-linked /vi/work/ \
+            --expect-linked /zh/work/
           script/test-site-checks.sh
 
       - name: Link check
@@ -99,7 +109,9 @@ jobs:
         # confirmed axe violations and HTML CodeSniffer errors still fail.
         #
         # /work/ is the Portfolio, a fifth template (_layouts/portfolio.html with
-        # its Project cards and call-to-action buttons).
+        # its Project cards and call-to-action buttons). /vi/work/ and /zh/work/
+        # are its other render states: localised labels, mixed-language content
+        # (English-fallback cards marked lang="en") and the localised menu item.
         #
         # /intersection-over-union/ is the exception to "one page per template".
         # It is a post like /poolinglayers/, but it carries the only widget in
@@ -117,6 +129,8 @@ jobs:
                 http://127.0.0.1:4000/intersection-over-union/ \
                 http://127.0.0.1:4000/about \
                 http://127.0.0.1:4000/work/ \
+                http://127.0.0.1:4000/vi/work/ \
+                http://127.0.0.1:4000/zh/work/ \
                 http://127.0.0.1:4000/topics/ \
                 http://127.0.0.1:4000/category/cnn/"
 

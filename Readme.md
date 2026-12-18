@@ -67,14 +67,19 @@ archives work and keeps the toolchain reproducible.
 
 Pull requests are built by [`ci.yml`](.github/workflows/ci.yml), which also runs
 an HTML link check and `script/check-site.rb`, a set of assertions over the built
-HTML (today: hreflang alternates are reciprocal and match the language switcher).
+HTML (hreflang alternates are reciprocal and match the language switcher;
+og:locale matches the page language; translated Portfolio pages mark English
+fallback cards and localise the Work menu item).
 `script/test-site-checks.sh` is that checker's own test; it needs bash and the
 bundle. `script/test-content-lint.sh` is the content linter's, for the Portfolio
 Project rules; it needs only bash and Ruby.
 
-The Portfolio lives at `/work/`. Everything on it is data in `_data/portfolio/`:
-Projects in `projects.yml`, Services and Project kinds in their own files, every
-UI string in `strings.yml`, and the Availability date in `settings.yml`.
+The Portfolio lives at `/work/`, `/vi/work/` and `/zh/work/`. Everything on it
+is data in `_data/portfolio/`: Projects in `projects.yml`, Services and Project
+kinds in their own files, every UI string in `strings.yml`, and the Availability
+date in `settings.yml`. Labels exist once per language and the linter fails on a
+missing one. A Project is written in English and may add `translations:` per
+language; without one it shows in English with a "shown in English" notice.
 
 Posts and pages that are translations of each other share a `ref:` in front
 matter. Each one then gets an "Also in" switcher to the others and reciprocal
