@@ -56,12 +56,20 @@ jobs:
         # pass, since a page with no alternates has nothing to be inconsistent
         # about. The checker also compares their Project cards with the English
         # page's, and checks the localised Work menu label and og:locale.
+        #
+        # The same holds for each Case study: its three language versions must
+        # be linked, and the checker also holds its back link, its call to
+        # action, and the Featured card's link to it on each Portfolio page.
+        # Add a new Case study's three URLs here.
         run: |
           ruby script/check-site.rb \
             --expect-unlinked /about \
             --expect-linked /work/ \
             --expect-linked /vi/work/ \
-            --expect-linked /zh/work/
+            --expect-linked /zh/work/ \
+            --expect-linked /work/pathway-connectors/ \
+            --expect-linked /vi/work/pathway-connectors/ \
+            --expect-linked /zh/work/pathway-connectors/
           script/test-site-checks.sh
 
       - name: Link check
@@ -112,6 +120,9 @@ jobs:
         # its Project cards and call-to-action buttons). /vi/work/ and /zh/work/
         # are its other render states: localised labels, mixed-language content
         # (English-fallback cards marked lang="en") and the localised menu item.
+        # /work/pathway-connectors/ is one Case study, a sixth template
+        # (_layouts/case-study.html): long-form prose, the Project's facts and
+        # the call to action. One is enough; the others share the layout.
         #
         # /intersection-over-union/ is the exception to "one page per template".
         # It is a post like /poolinglayers/, but it carries the only widget in
@@ -131,6 +142,7 @@ jobs:
                 http://127.0.0.1:4000/work/ \
                 http://127.0.0.1:4000/vi/work/ \
                 http://127.0.0.1:4000/zh/work/ \
+                http://127.0.0.1:4000/work/pathway-connectors/ \
                 http://127.0.0.1:4000/topics/ \
                 http://127.0.0.1:4000/category/cnn/"
 

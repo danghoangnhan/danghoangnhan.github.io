@@ -8,7 +8,11 @@
 # Optional:
 #   stack          list of technologies.
 #   links          list of {type, url}; type is a key of `links:` in strings.yml.
-#   featured       true to show the card before all others (see ticket 06).
+#   featured       true to show the card before all others. A Featured project
+#                  must have `translations:` for every language, and a Case
+#                  study in every language (_layouts/case-study.html; see
+#                  _pages/work/), which its card links to. The linter enforces
+#                  both.
 #   visibility     public (the default), private or confidential:
 #                    private       the repository is private: no code link; the
 #                                  card offers a demo or walkthrough on request.
@@ -95,6 +99,7 @@
 - id: pathway-connectors
   title: Pathway connectors for SQL Server and RabbitMQ
   kind: open-source
+  featured: true
   role: Contributor; author of both connectors
   summary: >-
     Pathway, an open-source stream-processing framework, could not read from
@@ -111,6 +116,25 @@
       url: https://github.com/pathwaycom/pathway/pull/205
     - title: "pathway#207: native RabbitMQ connectors"
       url: https://github.com/pathwaycom/pathway/pull/207
+  translations:
+    vi:
+      title: Connector SQL Server và RabbitMQ cho Pathway
+      role: Người đóng góp; tác giả của cả hai connector
+      summary: >-
+        Pathway, một framework xử lý luồng dữ liệu mã nguồn mở, chưa đọc được
+        dữ liệu từ Microsoft SQL Server hay RabbitMQ. Tôi viết cả hai connector
+        trong engine Rust của nó, kèm API Python, kiểm thử tích hợp và ví dụ:
+        SQL Server đọc bằng cách thăm dò định kỳ hoặc Change Data Capture và
+        ghi dưới dạng luồng thay đổi hoặc upsert, còn RabbitMQ Streams thì đọc
+        và ghi. Đội ngũ phát triển Pathway đã merge cả hai.
+    zh:
+      title: Pathway 的 SQL Server 與 RabbitMQ 連接器
+      role: 貢獻者；兩個連接器的作者
+      summary: >-
+        開源串流處理框架 Pathway 原本無法讀取 Microsoft SQL Server 或 RabbitMQ
+        的資料。我在它的 Rust 引擎中寫了這兩個連接器，並附上 Python API、整合測試與範例：SQL
+        Server 可用輪詢或 Change Data Capture 讀取，並以變更串流或 upsert
+        寫入；RabbitMQ Streams 則支援讀取與寫入。Pathway 的維護者合併了這兩項貢獻。
 - id: tongue-diagnosis
   title: Tongue-Diagnosis
   kind: research

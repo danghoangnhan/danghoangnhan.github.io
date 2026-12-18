@@ -323,3 +323,49 @@ $kind-colours: (
     border-color: $dark-button;
   }
 }
+
+// ------------------------------------------------------------- Case study
+// _layouts/case-study.html. The facts, tags, links and call to action reuse
+// the card and Portfolio classes above; these only place them on a page.
+
+.case-study__nav {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.case-study__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+
+  .project-card__kind {
+    margin: 0;
+  }
+}
+
+.case-study__label {
+  color: $muted;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.case-study__facts {
+  max-width: 42rem;
+}
+
+.case-study__links {
+  margin-bottom: 2rem;
+
+  .project-card__links {
+    margin: 0;
+  }
+}
+
+@include when-dark {
+  .case-study__label {
+    color: $dark-text-muted;
+  }
+}

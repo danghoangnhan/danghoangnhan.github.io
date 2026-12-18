@@ -81,6 +81,15 @@ date in `settings.yml`. Labels exist once per language and the linter fails on a
 missing one. A Project is written in English and may add `translations:` per
 language; without one it shows in English with a "shown in English" notice.
 
+A Featured project (`featured: true`) is shown first and has a Case study in
+every language: one Markdown page per language in `_pages/work/`, with
+`layout: case-study`, `project:` set to the Project's id, `lang:` and `locale:`,
+a `ref:` shared by the three versions, and a permalink under that language's
+Portfolio path (`/work/<id>/`, `/vi/work/<id>/`, `/zh/work/<id>/`). The page body
+is the prose; Role, Services, links and the call to action come from the data.
+The linter fails on a Featured project missing a Case study or a translation in
+any language. Add each Case study's URLs to the `--expect-linked` list in CI.
+
 Posts and pages that are translations of each other share a `ref:` in front
 matter. Each one then gets an "Also in" switcher to the others and reciprocal
 hreflang links, whatever its slug or permalink.

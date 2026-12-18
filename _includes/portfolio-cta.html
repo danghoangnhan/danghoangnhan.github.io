@@ -1,0 +1,34 @@
+{%- comment -%}
+  The Inquiry call to action. Usage: {% include portfolio-cta.html lang=lang %}
+
+  The same on the Portfolio (_layouts/portfolio.html), where it closes the page,
+  and at the end of every Case study (_layouts/case-study.html), so a Client who
+  is convinced by either can start an Inquiry without going back. Its text is
+  the `cta_*`, `inquiry_subject`, `linkedin`, `github` and `resume` strings of
+  the language's block in _data/portfolio/strings.yml.
+
+  The heading's id is what a Private project's "demo on request" note links to
+  (_includes/project-links.html), on either page. script/check-site.rb requires
+  the mailto: link in .portfolio-cta on every Case study.
+{%- endcomment -%}
+{%- assign strings = site.data.portfolio.strings[include.lang] -%}
+{%- comment -%}
+  The subject is url_encoded and then has its "+" turned back into "%20":
+  url_encode is form encoding, and mail clients put a literal "+" in the
+  subject line. A real "+" in the text is already "%2B" by then, so the replace
+  cannot touch it.
+{%- endcomment -%}
+<section class="portfolio-cta" aria-labelledby="portfolio-cta-heading">
+  <h2 class="portfolio__heading" id="portfolio-cta-heading">{{ strings.cta_heading }}</h2>
+  <p>{{ strings.cta_text }}</p>
+  <p class="portfolio-cta__actions">
+    <a class="portfolio-cta__btn portfolio-cta__btn--primary" href="mailto:{{ site.email }}?subject={{ strings.inquiry_subject | url_encode | replace: '+', '%20' }}">{{ strings.cta_button }}</a>
+    <a class="portfolio-cta__btn" href="https://www.linkedin.com/in/{{ site.linkedin_username }}" rel="me">{{ strings.linkedin }}</a>
+    <a class="portfolio-cta__btn" href="https://github.com/{{ site.github_username }}" rel="me">{{ strings.github }}</a>
+    {%- comment -%}
+      The résumé exists in English only. hreflang tells the browser so before
+      the click; on other languages' pages the label says it too.
+    {%- endcomment %}
+    <a class="portfolio-cta__btn" href="{{ site.resume_url }}" hreflang="en">{{ strings.resume }}</a>
+  </p>
+</section>

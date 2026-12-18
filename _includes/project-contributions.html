@@ -1,0 +1,21 @@
+{%- comment -%}
+  The merged pull requests a Project lists under `contributions:`.
+  Usage: {% include project-contributions.html project=project lang=lang %}
+
+  Shared by the Project card and the Case study. A Confidential project lists
+  them by title only: a link to a client's pull request could identify the
+  client.
+{%- endcomment -%}
+{%- assign contribution_project = include.project -%}
+{%- if contribution_project.contributions %}
+<p class="project-card__subheading">{{ site.data.portfolio.strings[include.lang].contributions_label }}</p>
+<ul class="project-card__contributions">
+  {%- for contribution in contribution_project.contributions %}
+  {%- if contribution_project.visibility == "confidential" %}
+  <li>{{ contribution.title }}</li>
+  {%- else %}
+  <li><a class="project-card__link" data-link-type="pr" href="{{ contribution.url }}">{{ contribution.title }}</a></li>
+  {%- endif %}
+  {%- endfor %}
+</ul>
+{%- endif %}

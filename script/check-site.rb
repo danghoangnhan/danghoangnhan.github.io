@@ -27,8 +27,20 @@
 #     lang="en" and it carries the "shown in English" notice in the page's
 #     language. A card whose text differs is a translation and carries neither;
 #   - the Work menu item reads the page language's nav_label from
-#     _data/portfolio/strings.yml on a Portfolio page, and English everywhere
-#     else.
+#     _data/portfolio/strings.yml on a Portfolio page or Case study, and English
+#     everywhere else.
+#
+# And the Case studies (_layouts/case-study.html):
+#
+#   - a Case study links back to the Portfolio page in its own language, and
+#     carries the Inquiry call to action;
+#   - a Project card's Case study link goes to a Case study that was built, in
+#     the card's own language. A vi card sending a Client to the English Case
+#     study is the half-translated evidence the content lint is there to stop.
+#
+# A Case study's <html lang>, og:locale, switcher and reciprocal hreflang are
+# held by the translation checks above, like any other translated page; CI
+# passes each one with --expect-linked so that a lost `ref:` cannot pass.
 #
 # And Project visibility on the Portfolio (_includes/project-card.html), where a
 # leak cannot be taken back once a Client has seen it:
@@ -129,7 +141,7 @@ end
 # alternates and x_defaults hold URL paths; origins the scheme://host:port each
 # link was on. problems are defects found while reading the tags themselves.
 Page = Struct.new(:file, :url, :html_lang, :og_locale, :alternates, :x_defaults, :origins, :switcher, :problems,
-                  :portfolio, :nav_work, :cards)
+                  :portfolio, :nav_work, :cards, :case_study, :back_link, :cta)
 
 def parse(file)
   html = File.read(file, encoding: "UTF-8")
@@ -176,17 +188,22 @@ def parse(file)
     next unless a["class"].to_s.split.include?("project-card")
 
     id = a["id"].to_s.delete_prefix("project-")
+    case_study_link = body.scan(/<a\b[^>]*>/).map { |link| attrs(link) }.find { |link| link["data-link-type"] == "case-study" }
     cards[id] = { "notice" => element(body, "project-card__fallback"),
-                  "text" => %w[project-card__summary project-card__role].filter_map { |c| element(body, c) } }
+                  "text" => %w[project-card__summary project-card__role].filter_map { |c| element(body, c) },
+                  "case_study" => case_study_link && case_study_link["href"] }
   end
 
   main_nav = html[%r{<nav\b[^>]*aria-label="Main"[^>]*>.*?</nav>}m].to_s
   work_link = main_nav.scan(%r{<a\b([^>]*)>(.*?)</a\s*>}m).find { |a, _| attrs(a)["href"].to_s.end_with?("/work/") }
   nav_work = work_link && text_of(work_link[1])
   portfolio = html.match?(/<section\b[^>]*class="portfolio"/)
+  case_study = html.match?(/<section\b[^>]*class="case-study"/)
+  back_link = element(html, "case-study__back")
+  cta = html.match?(%r{<section\b[^>]*class="portfolio-cta"[^>]*>.*?href="mailto:}m)
 
   Page.new(file, url_for(file), html_lang, og_locale, alternates, x_defaults, origins.uniq, switcher, problems,
-           portfolio, nav_work, cards)
+           portfolio, nav_work, cards, case_study, back_link && back_link["href"], cta)
 end
 
 pages = Dir.glob(File.join(SITE, "**", "*.html")).sort.to_h { |f| [f, parse(f)] }
@@ -209,7 +226,7 @@ pages.each_value do |page|
   # the rest of the site chrome is English, and a localised label on a blog
   # post would be one foreign word in an English menu.
   if page.nav_work
-    label_lang = page.portfolio ? page.html_lang : "en"
+    label_lang = page.portfolio || page.case_study ? page.html_lang : "en"
     expected_label = PORTFOLIO_STRINGS.dig(label_lang, "nav_label")
     if expected_label && page.nav_work != expected_label
       report.(page, "the Work menu item reads #{page.nav_work.inspect}, expected #{expected_label.inspect}")
@@ -327,6 +344,35 @@ pages.each_value do |page|
 end
 
 page_at = ->(path) { (f = file_for(path)) && pages[f] }
+
+# --- Case studies --------------------------------------------------------------
+# A Case study is where a convinced Client either writes or goes back to browse,
+# so it must offer both, in the Client's language. And a card's Case study link
+# must arrive at one, in the language the Client was reading.
+pages.each_value do |page|
+  if page.case_study
+    if page.back_link.nil?
+      report.(page, "Case study has no link back to the Portfolio")
+    elsif (portfolio = page_at.(page.back_link)).nil? || !portfolio.portfolio
+      report.(page, "the link back to the Portfolio points at #{page.back_link}, which is not a Portfolio page")
+    elsif portfolio.html_lang != page.html_lang
+      report.(page, "the link back to the Portfolio points at #{page.back_link}, which is in #{portfolio.html_lang}, not #{page.html_lang}")
+    end
+    report.(page, "Case study has no call to action (a mailto: link in .portfolio-cta)") unless page.cta
+  end
+
+  page.cards.each do |id, card|
+    href = card["case_study"] or next
+    target = page_at.(href)
+    if target.nil?
+      report.(page, "card #{id} links to the Case study #{href}, which is not in the build")
+    elsif !target.case_study
+      report.(page, "card #{id} links to the Case study #{href}, which is not a Case study")
+    elsif target.html_lang != page.html_lang
+      report.(page, "card #{id} links to the Case study #{href}, which is in #{target.html_lang}, not #{page.html_lang}")
+    end
+  end
+end
 expect_linked.each do |path|
   page = page_at.(path)
   if page.nil? then errors << "#{path}: expected in the build, but it is missing"

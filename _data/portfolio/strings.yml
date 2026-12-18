@@ -17,6 +17,9 @@
 # date_format: strftime, with no %B or %b. Month names would come out in
 # English whatever the page's language, so vi and zh spell the date with numbers.
 # resume: the résumé is English only, so other languages say so.
+# case_study_*: the Case study (_layouts/case-study.html) and the link to it on
+# a Featured project's card. case_study_back links the Case study back to the
+# Portfolio page in the same language.
 en:
   nav_label: Work
   intro: >-
@@ -54,6 +57,9 @@ en:
   linkedin: LinkedIn
   github: GitHub
   resume: Résumé
+  case_study_link: Read the case study
+  case_study_label: Case study
+  case_study_back: All projects
 vi:
   nav_label: Dự án
   intro: >-
@@ -91,6 +97,9 @@ vi:
   linkedin: LinkedIn
   github: GitHub
   resume: CV (tiếng Anh)
+  case_study_link: Đọc phân tích chi tiết dự án
+  case_study_label: Phân tích dự án
+  case_study_back: Tất cả dự án
 zh:
   nav_label: 作品
   intro: >-
@@ -122,3 +131,6 @@ zh:
   linkedin: LinkedIn
   github: GitHub
   resume: 履歷（英文）
+  case_study_link: 閱讀案例研究
+  case_study_label: 案例研究
+  case_study_back: 所有專案
