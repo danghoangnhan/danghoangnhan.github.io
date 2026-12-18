@@ -1,0 +1,219 @@
+// The Portfolio page (/work/ and its language versions): _layouts/portfolio.html
+// and _includes/project-card.html.
+//
+// Light values match _components.scss ($rule, $accent, and $muted-aa for
+// secondary text, the AA-contrast grey); dark ones match _dark.scss. Both are restated rather than imported because those partials keep
+// their palettes private, as _resume-embed.scss does.
+
+@use "theme-scope" as *;
+
+$rule: #eaeaea;
+$muted: rgba(0, 0, 0, 0.6);
+$accent: #0a2b46;
+
+$dark-surface: #161b22;
+$dark-rule: #30363d;
+$dark-text-muted: #8b949e;
+$dark-link: #79c0ff;
+$dark-button: #1f6feb;
+
+// Cards go two across from this width; below it they stack in one column.
+$cards-bp: 768px;
+
+.portfolio__intro {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  max-width: 42rem;
+}
+
+.portfolio__availability {
+  font-weight: 600;
+  color: $accent;
+}
+
+.portfolio__heading {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+// --------------------------------------------------------------- Services
+
+.portfolio-services {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: $cards-bp) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.portfolio-services__name {
+  display: block;
+  font-weight: 700;
+}
+
+.portfolio-services__summary {
+  display: block;
+  color: $muted;
+}
+
+// ------------------------------------------------------------ Project card
+
+.project-cards {
+  display: grid;
+  gap: 1.25rem;
+
+  @media (min-width: $cards-bp) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.project-card {
+  border: 1px solid $rule;
+  border-radius: 8px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.project-card__kind {
+  margin: 0 0 0.4rem;
+  color: $muted;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.project-card__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.project-card__facts {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+
+  dt {
+    color: $muted;
+    font-weight: 400;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  dd {
+    margin: 0 0 0.6rem;
+  }
+}
+
+.project-card__tags {
+  list-style: none;
+  padding: 0;
+  margin: 0.2rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+// Same pill as .post-tag, but a label rather than a link.
+.project-card__tag {
+  padding: 0.12rem 0.55rem;
+  border: 1px solid $rule;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: $accent;
+  white-space: nowrap;
+}
+
+// Pushed to the foot so links line up across cards of different lengths.
+.project-card__links {
+  margin: auto 0 0;
+  padding-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.project-card__link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+// ---------------------------------------------------------- call to action
+
+.portfolio-cta {
+  margin-top: 3rem;
+  padding: 1.5rem;
+  border: 1px solid $rule;
+  border-radius: 8px;
+}
+
+// The box already separates it from the cards, so the heading needs no top
+// margin of its own inside it.
+.portfolio-cta .portfolio__heading {
+  margin-top: 0;
+}
+
+.portfolio-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+// Same pill buttons as the résumé embed on /about.
+.portfolio-cta__btn {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border: 1px solid $accent;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.portfolio-cta__btn--primary {
+  background: $accent;
+  color: #fff !important;
+}
+
+@include when-dark {
+  .portfolio__availability {
+    color: $dark-link;
+  }
+
+  .portfolio-services__summary,
+  .project-card__kind,
+  .project-card__facts dt {
+    color: $dark-text-muted;
+  }
+
+  .project-card,
+  .portfolio-cta {
+    border-color: $dark-rule;
+    background: $dark-surface;
+  }
+
+  .project-card__tag {
+    border-color: $dark-rule;
+    color: $dark-link;
+  }
+
+  .portfolio-cta__btn {
+    border-color: $dark-rule;
+  }
+
+  // $accent is nearly black on the dark page; the filled button takes the dark
+  // palette's button blue instead, as .embed-resume__btn--primary does.
+  .portfolio-cta__btn--primary {
+    background: $dark-button;
+    border-color: $dark-button;
+  }
+}

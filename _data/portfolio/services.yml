@@ -1,0 +1,22 @@
+# Services: the kinds of work Daniel offers Clients. Projects tag themselves
+# with these keys (`services:` in projects.yml), and script/lint-content.rb
+# fails on a key that is not defined here. Listed on /work/ in this order.
+#
+# Each Service has a name and a one-line summary per language, keyed by the
+# language codes in _data/languages.yml.
+computer-vision:
+  en:
+    name: Computer-vision systems
+    summary: Detection, segmentation and tracking that hold up on real images, not only on benchmarks.
+llm-rag:
+  en:
+    name: LLM and RAG applications
+    summary: Assistants and document search grounded in your own data, with retrieval you can inspect.
+data-pipelines:
+  en:
+    name: Data and ML pipelines
+    summary: Streaming and batch pipelines that keep data flowing into models and results flowing back to your systems.
+edge-ai:
+  en:
+    name: Edge AI deployment
+    summary: Models made fast enough to run on the device or edge hardware they are needed on, with ONNX Runtime, TensorRT or CUDA.

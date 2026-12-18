@@ -1,0 +1,11 @@
+# Project kinds: where a Project came from. Every Project has exactly one
+# (`kind:` in projects.yml); script/lint-content.rb fails on a key not defined
+# here. Labels per language, keyed by the codes in _data/languages.yml.
+own:
+  en: Own project
+open-source:
+  en: Open-source contribution
+client:
+  en: Client work
+research:
+  en: Research

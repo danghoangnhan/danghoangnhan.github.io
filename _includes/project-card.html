@@ -1,0 +1,43 @@
+{%- comment -%}
+  One Project card. Usage: {% include project-card.html project=p lang=lang %}
+
+  `project` is an entry of _data/portfolio/projects.yml; `lang` is a key of
+  _data/languages.yml and picks the labels from _data/portfolio/strings.yml,
+  kinds.yml and services.yml. script/lint-content.rb guarantees the required
+  fields and that every kind, Service and link type here is defined, so this
+  include does not guard against their absence.
+
+  Link text is the link type ("Code"), which is the same on every card. The
+  visually hidden Project title makes each one distinct to a screen reader
+  listing links out of context.
+{%- endcomment -%}
+{%- assign project = include.project -%}
+{%- assign strings = site.data.portfolio.strings[include.lang] -%}
+<article class="project-card" id="project-{{ project.id }}">
+  <p class="project-card__kind">{{ site.data.portfolio.kinds[project.kind][include.lang] }}</p>
+  <h3 class="project-card__title">{{ project.title }}</h3>
+  <p class="project-card__summary">{{ project.summary }}</p>
+  <dl class="project-card__facts">
+    <dt>{{ strings.role_label }}</dt>
+    <dd>{{ project.role }}</dd>
+    <dt>{{ strings.services_label }}</dt>
+    <dd>
+      <ul class="project-card__tags">
+        {%- for key in project.services %}
+        <li class="project-card__tag">{{ site.data.portfolio.services[key][include.lang].name }}</li>
+        {%- endfor %}
+      </ul>
+    </dd>
+    {%- if project.stack %}
+    <dt>{{ strings.stack_label }}</dt>
+    <dd>{{ project.stack | join: ", " }}</dd>
+    {%- endif %}
+  </dl>
+  {%- if project.links %}
+  <p class="project-card__links">
+    {%- for link in project.links %}
+    <a class="project-card__link" href="{{ link.url }}">{{ strings.links[link.type] }}<span class="visually-hidden"> ({{ project.title }})</span></a>
+    {%- endfor %}
+  </p>
+  {%- endif %}
+</article>

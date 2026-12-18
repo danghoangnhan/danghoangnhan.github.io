@@ -1,0 +1,27 @@
+# Projects shown on /work/, one entry each. This file is the one place a
+# Project is defined: every language version of the Portfolio renders from it.
+#
+# Required: id (unique; lowercase letters, digits and hyphens), title, kind (a
+# key of kinds.yml), role, summary (one or two sentences: the problem and the
+# outcome), date (YYYY-MM-DD, unquoted; when the work was done), services (one
+# or more keys of services.yml). Cards render in file order for now.
+# Optional: stack (list), links (list of {type, url}; type is a key of
+# `links:` in strings.yml).
+#
+# script/lint-content.rb enforces all of the above. Content rules: first
+# person, figures only when Daniel can stand behind them, no prices.
+- id: sahi-rs
+  title: sahi.rs
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Small objects get lost when a detector shrinks a large image to fit its
+    input. I wrote a Rust implementation of Slicing Aided Hyper Inference that
+    runs any detector over overlapping tiles and merges the results, with CPU,
+    multi-threaded and CUDA backends and Python bindings.
+  date: 2026-12-13
+  services: [computer-vision, edge-ai]
+  stack: [Rust, ONNX Runtime, CUDA, PyO3]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/sahi.rs

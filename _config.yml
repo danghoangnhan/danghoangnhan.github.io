@@ -86,6 +86,10 @@ github_username: "danghoangnhan"
 # Was "daniel-du-4734081b8", which disagreed with the `social:` list below and
 # with the footer link in _layouts/default.html. danieldu2812 is the live profile.
 linkedin_username: "danieldu2812"
+# The résumé is built and published by its own repo (danghoangnhan/resume) at this
+# address; see _includes/resume.html. Linked from /about and from the Portfolio's
+# call to action.
+resume_url: "https://danghoangnhan.github.io/resume/"
 facebook_username: teddddy.bearrrrr
 instagram_username: teddddy.bearrrrr
 

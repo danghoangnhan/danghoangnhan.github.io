@@ -31,7 +31,11 @@ jobs:
       # perfectly happy with an empty post, a duplicated title, or 25 posts
       # sharing one meta description — see the header of the script.
       - name: Content lint
-        run: ruby script/lint-content.rb
+        # The second line is the linter's own test: it breaks one Portfolio
+        # Project rule at a time in a fixture tree and expects each to fail.
+        run: |
+          ruby script/lint-content.rb
+          script/test-content-lint.sh
 
       - name: Build
         env:
@@ -94,6 +98,9 @@ jobs:
         # manual review, not a build failure. .pa11yci.json caps them at warning;
         # confirmed axe violations and HTML CodeSniffer errors still fail.
         #
+        # /work/ is the Portfolio, a fifth template (_layouts/portfolio.html with
+        # its Project cards and call-to-action buttons).
+        #
         # /intersection-over-union/ is the exception to "one page per template".
         # It is a post like /poolinglayers/, but it carries the only widget in
         # the site with a pointer-drag interaction (assets/js/viz.js), and pa11y
@@ -109,6 +116,7 @@ jobs:
                 http://127.0.0.1:4000/poolinglayers/ \
                 http://127.0.0.1:4000/intersection-over-union/ \
                 http://127.0.0.1:4000/about \
+                http://127.0.0.1:4000/work/ \
                 http://127.0.0.1:4000/topics/ \
                 http://127.0.0.1:4000/category/cnn/"
 

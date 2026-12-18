@@ -211,6 +211,19 @@
               >
             </li>
 
+            {%- comment -%}
+              Work: the Portfolio. Active on every language version of it, which
+              is why this tests the layout rather than a URL.
+            {%- endcomment %}
+            <li class="nav-item">
+              <a
+                class="nav-link{% if page.layout == 'portfolio' %} active{% endif %}"
+                {% if page.layout == 'portfolio' %}aria-current="page"{% endif %}
+                href="{{ '/work/' | relative_url }}"
+                >Work</a
+              >
+            </li>
+
             <li class="nav-item">
               <a
                 class="nav-link{% if page.url == '/topics/' %} active{% endif %}"

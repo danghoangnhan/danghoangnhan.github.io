@@ -2,7 +2,7 @@
 # frozen_string_literal: true
 
 #
-# Content lint for _posts.
+# Content lint for _posts, and for the Portfolio Project data in _data/portfolio/.
 #
 # Every check here corresponds to a defect that shipped to production and stayed
 # there, invisible to the existing CI. That check is `jekyll build` plus
@@ -10,6 +10,10 @@
 # nothing else: not that a post is empty, not that its title describes a different
 # article, not that all 25 posts share one meta description. Those are the bugs
 # this site actually had.
+#
+# The Portfolio checks at the end are the one exception: they guard data that
+# had not shipped yet when they were written, because Liquid renders a missing
+# Project field as silence and a Client sees only a half-empty card.
 #
 # Deliberately dependency-free — plain Ruby and a hand-rolled front-matter parse,
 # so `ruby script/lint-content.rb` works without bundler and adds nothing to the
@@ -317,6 +321,99 @@ titles.each do |title, files|
   next if files.length < 2
 
   failures << Failure.new(files.join(", "), "duplicate title #{title.inspect}")
+end
+
+# --- Portfolio Projects ----------------------------------------------------
+#
+# /work/ renders every Project in _data/portfolio/projects.yml on every language
+# version of the page, and Liquid renders a missing field as nothing: a card with
+# no Role, a blank kind tag, or a Service tag that is an empty pill. A Client
+# reads that as carelessness. These are the fields every card shows, and the
+# sets they must come from. Skipped when the tree has no Portfolio data, which is
+# true of a fixture tree built for the post checks alone.
+PORTFOLIO = File.join(ROOT, "_data", "portfolio")
+PROJECTS = File.join(PORTFOLIO, "projects.yml")
+if File.exist?(PROJECTS)
+  # A missing or malformed data file is reported, not raised: a Psych backtrace
+  # would end the run and hide every other result (see split_front_matter).
+  load_data = lambda do |name|
+    path = File.join(PORTFOLIO, name)
+    unless File.exist?(path)
+      failures << Failure.new("_data/portfolio/#{name}", "is missing; the Portfolio cannot render without it")
+      return nil
+    end
+    YAML.safe_load_file(path, permitted_classes: [Date], aliases: true) || {}
+  rescue Psych::SyntaxError => e
+    failures << Failure.new("_data/portfolio/#{name}", "is not valid YAML: #{e.message}")
+    nil
+  end
+  services = load_data.("services.yml")&.keys || []
+  kinds = load_data.("kinds.yml")&.keys || []
+  # English is the language every Project is written in first, so its `links:`
+  # block is the authority on which link types exist.
+  link_types = load_data.("strings.yml")&.dig("en", "links")&.keys || []
+  projects = load_data.("projects.yml")
+  projects = [] unless projects.is_a?(Array)
+  seen_ids = Hash.new(0)
+
+  projects.each_with_index do |project, i|
+    project = {} unless project.is_a?(Hash)
+    id = project["id"].to_s.strip
+    where = "_data/portfolio/projects.yml (#{id.empty? ? "Project ##{i + 1}" : id})"
+    fail_with = ->(message) { failures << Failure.new(where, message) }
+
+    # The id becomes the card's HTML id ("project-<id>") and a link target.
+    if id.empty?
+      fail_with.("has no id")
+    else
+      seen_ids[id] += 1
+      fail_with.("id: #{id} must be lowercase letters, digits and hyphens") unless id.match?(/\A[a-z0-9]+(-[a-z0-9]+)*\z/)
+    end
+
+    %w[title role summary].each do |field|
+      fail_with.("has no #{field}") if project[field].to_s.strip.empty?
+    end
+
+    kind = project["kind"].to_s.strip
+    if kind.empty?
+      fail_with.("has no kind (one of: #{kinds.join(', ')})")
+    elsif !kinds.include?(kind)
+      fail_with.("kind: #{kind} is not defined in _data/portfolio/kinds.yml")
+    end
+
+    # The date is what cards are to be ordered by. YAML reads 2026-12-13 as a
+    # Date; anything else (a quoted string, "last spring") would sort as text or
+    # not at all.
+    date = project["date"]
+    if date.nil?
+      fail_with.("has no date")
+    elsif !date.is_a?(Date)
+      fail_with.("date: #{date} is not a date (write YYYY-MM-DD, unquoted)")
+    end
+
+    tagged = Array(project["services"])
+    if tagged.empty?
+      fail_with.("has no services (one or more of: #{services.join(', ')})")
+    else
+      (tagged.map(&:to_s) - services).each do |s|
+        fail_with.("service: #{s} is not defined in _data/portfolio/services.yml")
+      end
+    end
+
+    Array(project["links"]).each do |link|
+      link = {} unless link.is_a?(Hash)
+      type = link["type"].to_s
+      unless link_types.include?(type)
+        fail_with.("link type: #{type} is not defined under `links:` in _data/portfolio/strings.yml")
+        next
+      end
+      fail_with.("has a #{type} link with no url") if link["url"].to_s.strip.empty?
+    end
+  end
+
+  seen_ids.each do |id, count|
+    failures << Failure.new("_data/portfolio/projects.yml", "duplicate Project id #{id.inspect}") if count > 1
+  end
 end
 
 # --- report ----------------------------------------------------------------

@@ -1,0 +1,82 @@
+---
+layout: default
+---
+{%- comment -%}
+  The Portfolio ("Work") page, for one language.
+
+  Everything on it comes from data, so the language versions are thin pages that
+  differ only in `lang:`, `locale:`, `permalink:` and their title/description:
+
+    _data/portfolio/strings.yml   every heading, label and sentence, per language
+    _data/portfolio/settings.yml  Availability (one date for all languages)
+    _data/portfolio/services.yml  the Services, per language
+    _data/portfolio/projects.yml  the Projects, rendered by _includes/project-card.html
+
+  A page without its language in strings.yml would render empty headings, so
+  pages set `lang:` explicitly rather than relying on the site default.
+
+  The title is the page's <h1>, styled like every other page title; see the note
+  in _layouts/page.html.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign strings = site.data.portfolio.strings[lang] -%}
+{%- assign availability = site.data.portfolio.settings.availability -%}
+<section class="portfolio">
+    <div class="section-title">
+        <h1><span>{{ page.title }}</span></h1>
+    </div>
+    {% include translations.html %}
+
+    <p class="portfolio__intro">{{ strings.intro }}</p>
+
+    {%- comment -%}
+      Availability. "Now" is judged against the build date (site.time), so a date
+      that has passed reads "now" from the next build after it — GitHub Pages
+      rebuilds on every push. Compared as Unix seconds because Liquid cannot
+      compare a Date with a Time directly.
+    {%- endcomment -%}
+    {%- assign available_at = availability | date: "%s" | plus: 0 -%}
+    {%- assign built_at = site.time | date: "%s" | plus: 0 %}
+    <p class="portfolio__availability">
+      {%- if available_at <= built_at -%}
+        {{ strings.available_now }}
+      {%- else -%}
+        {{ strings.available_from }} <time datetime="{{ availability | date: '%F' }}">{{ availability | date: strings.date_format }}</time>
+      {%- endif -%}
+    </p>
+
+    <h2 class="portfolio__heading">{{ strings.services_heading }}</h2>
+    <ul class="portfolio-services">
+      {%- for entry in site.data.portfolio.services %}
+      {%- assign service = entry[1][lang] %}
+      <li class="portfolio-services__item">
+        <span class="portfolio-services__name">{{ service.name }}</span>
+        <span class="portfolio-services__summary">{{ service.summary }}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+
+    <h2 class="portfolio__heading">{{ strings.projects_heading }}</h2>
+    <div class="project-cards">
+      {%- for project in site.data.portfolio.projects %}
+      {% include project-card.html project=project lang=lang %}
+      {%- endfor %}
+    </div>
+
+    {%- comment -%}
+      The call to action. The subject is url_encoded and then has its "+" turned
+      back into "%20": url_encode is form encoding, and mail clients put a literal
+      "+" in the subject line. A real "+" in the text is already "%2B" by then, so
+      the replace cannot touch it.
+    {%- endcomment -%}
+    <section class="portfolio-cta" aria-labelledby="portfolio-cta-heading">
+      <h2 class="portfolio__heading" id="portfolio-cta-heading">{{ strings.cta_heading }}</h2>
+      <p>{{ strings.cta_text }}</p>
+      <p class="portfolio-cta__actions">
+        <a class="portfolio-cta__btn portfolio-cta__btn--primary" href="mailto:{{ site.email }}?subject={{ strings.inquiry_subject | url_encode | replace: '+', '%20' }}">{{ strings.cta_button }}</a>
+        <a class="portfolio-cta__btn" href="https://www.linkedin.com/in/{{ site.linkedin_username }}" rel="me">{{ strings.linkedin }}</a>
+        <a class="portfolio-cta__btn" href="https://github.com/{{ site.github_username }}" rel="me">{{ strings.github }}</a>
+        <a class="portfolio-cta__btn" href="{{ site.resume_url }}">{{ strings.resume }}</a>
+      </p>
+    </section>
+</section>

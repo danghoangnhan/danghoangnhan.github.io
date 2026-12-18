@@ -29,9 +29,9 @@
   preview.png is a raster of the document, which is what makes a usable small-screen
   fallback possible — see the note on __preview below.
 {%- endcomment -%}
-{%- assign resume_home = "https://danghoangnhan.github.io/resume/" -%}
-{%- assign resume_pdf = "https://danghoangnhan.github.io/resume/resume.pdf" -%}
-{%- assign resume_preview = "https://danghoangnhan.github.io/resume/preview.png" -%}
+{%- assign resume_home = site.resume_url -%}
+{%- assign resume_pdf = resume_home | append: "resume.pdf" -%}
+{%- assign resume_preview = resume_home | append: "preview.png" -%}
 <div class="embed-resume">
   <p class="embed-resume__actions">
     <a class="embed-resume__btn embed-resume__btn--primary" href="{{ resume_pdf }}">Download PDF</a>
