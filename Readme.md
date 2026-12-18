@@ -66,7 +66,14 @@ Building from this repository's own `Gemfile` is what makes the category
 archives work and keeps the toolchain reproducible.
 
 Pull requests are built by [`ci.yml`](.github/workflows/ci.yml), which also runs
-an HTML link check.
+an HTML link check and `script/check-site.rb`, a set of assertions over the built
+HTML (today: hreflang alternates are reciprocal and match the language switcher).
+`script/test-site-checks.sh` is that checker's own test; it needs bash and the
+bundle.
+
+Posts and pages that are translations of each other share a `ref:` in front
+matter. Each one then gets an "Also in" switcher to the others and reciprocal
+hreflang links, whatever its slug or permalink.
 
 > `htmlproofer` cannot run on Windows — it binds libcurl through `ethon`, and
 > there is no `libcurl.dll`. It works on the Linux CI runner, so let the PR

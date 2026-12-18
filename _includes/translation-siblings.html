@@ -1,0 +1,12 @@
+{%- comment -%}
+  Assigns `siblings`: every post AND page sharing this page's `ref:`, this page
+  included. The one definition of a translation set, used by both
+  _includes/translations.html (the switcher, for humans) and
+  _includes/hreflang.html (the alternates, for crawlers), so the two can never
+  disagree about which pages are translations of each other. Posts come first,
+  so a set made only of posts keeps the order it always had.
+
+  Jekyll include assigns are visible to the caller; that is how this returns.
+  Callers check `page.ref` first; with no `ref:`, `siblings` is left untouched.
+{%- endcomment -%}
+{%- assign siblings = site.posts | concat: site.pages | where: "ref", page.ref -%}

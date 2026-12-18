@@ -38,6 +38,18 @@ jobs:
           JEKYLL_ENV: production
         run: bundle exec jekyll build --trace
 
+      - name: Built-site checks
+        # Assertions over the built HTML that html-proofer and pa11y cannot make:
+        # today, that hreflang alternates are reciprocal and agree with the visible
+        # language switcher (see the header of script/check-site.rb). The first
+        # line checks the real build. The second is the checker's own test: it must
+        # reject a non-reciprocal build, and it rebuilds the site in a scratch copy
+        # with the translated page and post fixtures from script/fixtures/ to prove
+        # the templates link both. Fixtures never reach the published _site.
+        run: |
+          ruby script/check-site.rb --expect-unlinked /about
+          script/test-site-checks.sh
+
       - name: Link check
         # Blocking. It is worth keeping strict: enforce-https is what caught the
         # http://disqus.com links, and the empty-href check caught a 404.html

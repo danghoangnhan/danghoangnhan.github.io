@@ -16,6 +16,11 @@ layout: default
     <div class="section-title">
         <h1><span>{{ page.title }}</span></h1>
     </div>
+    {%- comment -%}
+      Language switcher, for a page that shares a `ref:` with pages in other
+      languages. Renders nothing otherwise, so every existing page is unchanged.
+    {%- endcomment -%}
+    {% include translations.html %}
     
     <div class="article-post">
     {{content}}

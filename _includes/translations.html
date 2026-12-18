@@ -1,13 +1,19 @@
 {%- comment -%}
-  Language switcher for a post that exists in more than one language.
+  Language switcher for a post or page that exists in more than one language.
 
   Translations are linked by a shared `ref:` key in front matter rather than by a
   filename convention, so the slugs stay idiomatic in each language instead of
-  being forced to mirror the English one.
+  being forced to mirror the English one. Pages are linked exactly as posts are,
+  including pages at language-prefixed paths such as /vi/work/; the set itself
+  comes from _includes/translation-siblings.html, which _includes/hreflang.html
+  shares, so the switcher and the crawler links always agree.
 
   Renders nothing at all unless a sibling actually exists — same guard
   _includes/series-nav.html uses for `parts.size > 1`. Posts that carry no
   `ref:` are therefore untouched by this include.
+
+  The aria-label names what this is a translation of, so it stays "this post" on
+  posts and reads "this page" on pages.
 
   Link text is the NATIVE language name from _data/languages.yml ("Tiếng Việt",
   not "Vietnamese"): the person who wants that version is the person who reads it.
@@ -15,9 +21,10 @@
   `hreflang` tells the browser what it is getting before the click.
 {%- endcomment -%}
 {%- if page.ref -%}
-  {%- assign siblings = site.posts | where: "ref", page.ref -%}
+  {%- include translation-siblings.html -%}
   {%- if siblings.size > 1 -%}
-<nav class="post-translations" aria-label="Translations of this post">
+    {%- if page.collection == "posts" -%}{%- assign kind = "post" -%}{%- else -%}{%- assign kind = "page" -%}{%- endif -%}
+<nav class="post-translations" aria-label="Translations of this {{ kind }}">
   <span class="post-translations__label">Also in</span>
   {%- for p in siblings -%}
     {%- assign plang = p.lang | default: site.lang | default: 'en' -%}
