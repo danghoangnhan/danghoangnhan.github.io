@@ -16,6 +16,8 @@
 # page; the English value is there to keep the blocks the same shape.
 # date_format: strftime, with no %B or %b. Month names would come out in
 # English whatever the page's language, so vi and zh spell the date with numbers.
+# service_projects_label: introduces, under each Service, the links to the
+# Project cards tagged with it.
 # resume: the résumé is English only, so other languages say so.
 # case_study_*: the Case study (_layouts/case-study.html) and the link to it on
 # a Featured project's card. case_study_back links the Case study back to the
@@ -40,6 +42,7 @@ en:
   client_label: Client
   contributions_label: Merged contributions
   related_label: Related posts
+  service_projects_label: "Projects:"
   private_note: >-
     The code is private, but I can show you a demo or walk you through it on
     request.
@@ -80,6 +83,7 @@ vi:
   client_label: Khách hàng
   contributions_label: Các đóng góp đã được merge
   related_label: Bài viết liên quan
+  service_projects_label: "Dự án:"
   private_note: >-
     Mã nguồn của dự án này không công khai, nhưng tôi có thể cho bạn xem bản
     demo hoặc trình bày chi tiết khi bạn cần.
@@ -116,6 +120,7 @@ zh:
   client_label: 客戶
   contributions_label: 已合併的貢獻
   related_label: 相關文章
+  service_projects_label: 相關專案：
   private_note: >-
     此專案的程式碼不公開，但可依您的需求提供示範或詳細說明。
   private_note_link: 向我索取示範

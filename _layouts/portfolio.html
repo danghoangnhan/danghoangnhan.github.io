@@ -50,29 +50,49 @@ layout: default
       {%- endif -%}
     </p>
 
+    {%- comment -%}
+      Project order: Featured first, then newest first, derived from
+      `featured:` and `date:` so adding a Project never means renumbering the
+      others. There is deliberately no sort field; give two Projects different
+      dates to order them. The Services list and the cards share it.
+    {%- endcomment -%}
+    {%- assign by_date = site.data.portfolio.projects | sort: "date" | reverse -%}
+    {%- assign featured = by_date | where: "featured", true -%}
+    {%- assign others = by_date | where_exp: "project", "project.featured != true" -%}
+    {%- assign ordered = featured | concat: others -%}
+
+    {%- comment -%}
+      Each Service links the Project cards that evidence it: the Projects
+      whose `services:` name it, by their card anchors (#project-<id>), so
+      the list follows the data and is never kept by hand. Each title is the
+      one its card shows, marked lang="en" where the card falls back to
+      English (_includes/project-context.html). A Service no Project
+      evidences yet lists nothing rather than an empty label.
+    {%- endcomment %}
     <h2 class="portfolio__heading">{{ strings.services_heading }}</h2>
     <ul class="portfolio-services">
       {%- for entry in site.data.portfolio.services %}
+      {%- assign service_key = entry[0] %}
       {%- assign service = entry[1][lang] %}
-      <li class="portfolio-services__item">
+      {%- assign evidence = ordered | where_exp: "project", "project.services contains service_key" %}
+      <li class="portfolio-services__item" data-service="{{ service_key }}">
         <span class="portfolio-services__name">{{ service.name }}</span>
         <span class="portfolio-services__summary">{{ service.summary }}</span>
+        {%- if evidence.size > 0 %}
+        <span class="portfolio-services__projects">{{ strings.service_projects_label }}
+          {%- for project in evidence %}
+          {%- include project-context.html project=project lang=lang %}
+          <a href="#project-{{ project.id }}"{{ project_text_lang }}>{{ project_text.title | default: project.title }}</a>
+          {%- unless forloop.last %},{% endunless %}
+          {%- endfor %}
+        </span>
+        {%- endif %}
       </li>
       {%- endfor %}
     </ul>
 
     <h2 class="portfolio__heading">{{ strings.projects_heading }}</h2>
     <div class="project-cards">
-      {%- comment -%}
-        Ordered Featured first, then newest first, derived from `featured:` and
-        `date:` so adding a Project never means renumbering the others. There
-        is deliberately no sort field; give two Projects different dates to
-        order them.
-      {%- endcomment -%}
-      {%- assign by_date = site.data.portfolio.projects | sort: "date" | reverse -%}
-      {%- assign featured = by_date | where: "featured", true -%}
-      {%- assign others = by_date | where_exp: "project", "project.featured != true" -%}
-      {%- assign ordered = featured | concat: others -%}
       {%- for project in ordered %}
       {% include project-card.html project=project lang=lang %}
       {%- endfor %}

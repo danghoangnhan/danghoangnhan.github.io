@@ -61,6 +61,14 @@ $cards-bp: 768px;
   color: $muted;
 }
 
+// The Project cards that evidence the Service. Body colour, not $muted: the
+// links sit in it, and must keep their contrast.
+.portfolio-services__projects {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9em;
+}
+
 // ------------------------------------------------------------ Project card
 
 .project-cards {

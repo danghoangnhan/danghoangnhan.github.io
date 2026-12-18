@@ -16,7 +16,7 @@
 #    Projects: one card per visibility and optional element. /work/ must order
 #    them, withhold what Private and Confidential cards may not show, and render
 #    Testimonials, Related posts and grouped contributions, mark English data
-#    lang="en" on the translated pages.
+#    lang="en" on the translated pages, and link each Service to its Projects.
 #    One of them is translated into Vietnamese; the rest must fall back to
 #    English on /vi/work/ and /zh/work/, marked as such.
 #
@@ -183,6 +183,24 @@ grep -qE '<figure [^>]*lang="en"' <<<"$(vi_card fixture-extras)" \
   || fail "a Testimonial on /vi/work/ is not marked lang=\"en\""
 grep -q 'lang="en"' <<<"$(card fixture-grouped)$(card fixture-extras)" \
   && fail "/work/ marks English text as lang=\"en\" (the page already is)"
+echo "ok"
+
+echo "== each Service links the Projects tagged with it"
+# From script/fixtures/portfolio/projects.yml: the card anchors each Service
+# lists on every language's Portfolio page, in card order.
+for prefix in "" /vi /zh; do
+  page="$work/site$prefix/work/index.html"
+  for expected in \
+    "computer-vision:fixture-extras fixture-grouped fixture-old" \
+    "llm-rag:fixture-featured fixture-private" \
+    "data-pipelines:fixture-confidential" \
+    "edge-ai:"; do
+    service="${expected%%:*}"
+    found="$(ruby -e 'item = File.read(ARGV[0])[%r{<li\b[^>]*data-service="#{ARGV[1]}".*?</li>}m].to_s
+                      print item.scan(/href="#project-([a-z0-9-]+)"/).flatten.join(" ")' "$page" "$service")"
+    [ "$found" = "${expected#*:}" ] || fail "$prefix/work/: Service $service links [$found], expected [${expected#*:}]"
+  done
+done
 echo "ok"
 
 echo "== Portfolio cards fall back to English per Project"
