@@ -17,6 +17,8 @@
 #    them, withhold what Private and Confidential cards may not show, and render
 #    Testimonials, Related posts and grouped contributions, mark English data
 #    lang="en" on the translated pages, and link each Service to its Projects.
+#    The scratch tree's resume_url also loses its trailing slash, which
+#    _includes/resume.html must restore.
 #    One of them is translated into Vietnamese; the rest must fall back to
 #    English on /vi/work/ and /zh/work/, marked as such.
 #
@@ -100,6 +102,10 @@ cp "$repo"/script/fixtures/portfolio/projects.yml "$work/src/_data/portfolio/pro
 # the fixture Case studies (copied above) tell fixture-featured and
 # fixture-private instead.
 rm -rf "$work/src/_pages/work"
+# resume_url without its trailing slash: _includes/resume.html must add it back
+# before appending resume.pdf, or every résumé link 404s.
+sed -i 's|^resume_url: "\(.*\)/"$|resume_url: "\1"|' "$work/src/_config.yml"
+grep -q '^resume_url: ".*[^/]"$' "$work/src/_config.yml" || { echo "FAIL: could not strip the slash from resume_url" >&2; exit 1; }
 
 
 # Built from $repo so bundler finds its own Gemfile and installed gems.
@@ -201,6 +207,12 @@ for prefix in "" /vi /zh; do
     [ "$found" = "${expected#*:}" ] || fail "$prefix/work/: Service $service links [$found], expected [${expected#*:}]"
   done
 done
+echo "ok"
+
+echo "== the résumé links survive a resume_url without a trailing slash"
+about="$work/site/about/index.html"
+[ -f "$about" ] || about="$work/site/about.html"
+grep -qF '/resume/resume.pdf"' "$about" || fail "the résumé PDF link lost its slash: $(grep -o 'href="[^"]*resume[^"]*pdf"' "$about" | head -1)"
 echo "ok"
 
 echo "== Portfolio cards fall back to English per Project"

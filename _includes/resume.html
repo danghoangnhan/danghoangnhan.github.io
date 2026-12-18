@@ -29,7 +29,17 @@
   preview.png is a raster of the document, which is what makes a usable small-screen
   fallback possible — see the note on __preview below.
 {%- endcomment -%}
+{%- comment -%}
+  resume_url is a directory, and the artifacts are appended to it, so it must
+  end in "/": ".../resume" + "resume.pdf" would be ".../resumeresume.pdf", a
+  404 that html-proofer skips as external. A missing slash is added here rather
+  than trusted to _config.yml; script/test-site-checks.sh builds without one.
+{%- endcomment -%}
 {%- assign resume_home = site.resume_url -%}
+{%- assign resume_last_char = resume_home | slice: -1 -%}
+{%- if resume_last_char != "/" -%}
+  {%- assign resume_home = resume_home | append: "/" -%}
+{%- endif -%}
 {%- assign resume_pdf = resume_home | append: "resume.pdf" -%}
 {%- assign resume_preview = resume_home | append: "preview.png" -%}
 <div class="embed-resume">
