@@ -188,15 +188,21 @@ def parse(file)
   switcher = nav&.scan(%r{<a\b([^>]*)>(.*?)</a>}m)&.map { |a, text| attrs(a).merge("text" => text.strip) }
 
   # Project cards by id: the fallback notice, and the summary and Role, the text
-  # a translation replaces.
+  # a translation replaces; its visibility, links and whether it shows an image,
+  # for the leak checks; and its Case study link.
   cards = {}
   html.scan(%r{<article\b([^>]*)>(.*?)</article>}m).each do |tag, body|
     a = attrs(tag)
     next unless a["class"].to_s.split.include?("project-card")
 
     id = a["id"].to_s.delete_prefix("project-")
-    case_study_link = body.scan(/<a\b[^>]*>/).map { |link| attrs(link) }.find { |link| link["data-link-type"] == "case-study" }
-    cards[id] = { "notice" => element(body, "project-card__fallback"),
+    links = body.scan(/<a\b[^>]*>/).map { |link| attrs(link) }
+    case_study_link = links.find { |link| link["data-link-type"] == "case-study" }
+    cards[id] = { "element_id" => a["id"],
+                  "visibility" => a["data-visibility"],
+                  "links" => links,
+                  "image" => body.match?(/<img\b/),
+                  "notice" => element(body, "project-card__fallback"),
                   "text" => %w[project-card__summary project-card__role].filter_map { |c| element(body, c) },
                   "case_study" => case_study_link && case_study_link["href"] }
   end
@@ -326,26 +332,20 @@ pages.each_value do |page|
 end
 
 # --- Project visibility ------------------------------------------------------
-cards = Hash.new(0)
+cards_by_visibility = Hash.new(0)
 pages.each_value do |page|
-  html = File.read(page.file, encoding: "UTF-8")
-  html.scan(%r{<article\b([^>]*)>(.*?)</article>}m) do |open_attrs, body|
-    card = attrs(open_attrs)
-    next unless card["class"].to_s.split.include?("project-card")
-
-    visibility = card["data-visibility"]
-    cards[visibility] += 1
-    links = body.scan(/<a\b[^>]*>/).map { |tag| attrs(tag) }
-    case visibility
+  page.cards.each_value do |card|
+    cards_by_visibility[card["visibility"]] += 1
+    case card["visibility"]
     when "private"
-      if links.any? { |link| link["data-link-type"] == "code" }
-        report.(page, "Private project card #{card['id']} renders a code link")
+      if card["links"].any? { |link| link["data-link-type"] == "code" }
+        report.(page, "Private project card #{card['element_id']} renders a code link")
       end
     when "confidential"
-      if links.any? { |link| !on_site?(link["href"]) }
-        report.(page, "Confidential project card #{card['id']} renders a link off this site")
+      if card["links"].any? { |link| !on_site?(link["href"]) }
+        report.(page, "Confidential project card #{card['element_id']} renders a link off this site")
       end
-      report.(page, "Confidential project card #{card['id']} renders an image") if body.match?(/<img\b/)
+      report.(page, "Confidential project card #{card['element_id']} renders an image") if card["image"]
     end
   end
 end
@@ -395,7 +395,7 @@ end
 
 linked = pages.values.count { |p| !p.alternates.empty? }
 if errors.empty?
-  card_counts = %w[public private confidential].map { |v| "#{cards[v]} #{v}" }.join(", ")
+  card_counts = %w[public private confidential].map { |v| "#{cards_by_visibility[v]} #{v}" }.join(", ")
   puts "site check: #{pages.size} pages, #{linked} with translation links, all consistent; " \
        "Project cards #{card_counts}, none leaking"
   exit 0
