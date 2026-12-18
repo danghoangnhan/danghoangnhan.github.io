@@ -211,6 +211,37 @@
               >
             </li>
 
+            {%- comment -%}
+              Work: the Portfolio. Active on every language version of it and on
+              its Case studies, which is why this tests the layout rather than a
+              URL. aria-current is for the Portfolio page itself only: a Case
+              study is inside the section, not the page the link goes to.
+
+              On a Portfolio page or Case study the label is in that page's
+              language (Dự án, 作品) and the link goes to that language's
+              Portfolio; everywhere else the menu is English, like the rest of
+              the site chrome. Both come from _data/portfolio/strings.yml;
+              script/check-site.rb asserts the label on the built site.
+            {%- endcomment %}
+            {%- assign work_lang = 'en' -%}
+            {%- assign work_url = '/work/' -%}
+            {%- assign in_portfolio = false -%}
+            {%- if page.layout == 'portfolio' or page.layout == 'case-study' -%}
+              {%- assign in_portfolio = true -%}
+              {%- assign work_lang = page.lang | default: site.lang | default: 'en' -%}
+              {%- assign work_portfolio = site.pages | where: "layout", "portfolio"
+                | where: "lang", work_lang | first -%}
+              {%- assign work_url = work_portfolio.url | default: work_url -%}
+            {%- endif %}
+            <li class="nav-item">
+              <a
+                class="nav-link{% if in_portfolio %} active{% endif %}"
+                {% if page.layout == 'portfolio' %}aria-current="page"{% endif %}
+                href="{{ work_url | relative_url }}"
+                >{{ site.data.portfolio.strings[work_lang].nav_label }}</a
+              >
+            </li>
+
             <li class="nav-item">
               <a
                 class="nav-link{% if page.url == '/topics/' %} active{% endif %}"

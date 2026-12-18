@@ -1,0 +1,379 @@
+// The Portfolio page (/work/ and its language versions): _layouts/portfolio.html
+// and _includes/project-card.html.
+//
+// Light values match _components.scss ($rule, $accent, and $muted-aa for
+// secondary text, the AA-contrast grey); dark ones match _dark.scss. Both are restated rather than imported because those partials keep
+// their palettes private, as _resume-embed.scss does.
+
+@use "sass:list";
+@use "theme-scope" as *;
+
+$rule: #eaeaea;
+$muted: rgba(0, 0, 0, 0.6);
+$accent: #0a2b46;
+
+$dark-surface: #161b22;
+$dark-rule: #30363d;
+$dark-text-muted: #8b949e;
+$dark-link: #79c0ff;
+$dark-button: #1f6feb;
+
+// Cards go two across from this width; below it they stack in one column.
+$cards-bp: 768px;
+
+.portfolio__intro {
+  font-size: 1.15rem;
+  line-height: 1.6;
+  max-width: 42rem;
+}
+
+.portfolio__availability {
+  font-weight: 600;
+  color: $accent;
+}
+
+.portfolio__heading {
+  margin: 2.5rem 0 1rem;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+// --------------------------------------------------------------- Services
+
+.portfolio-services {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: $cards-bp) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.portfolio-services__name {
+  display: block;
+  font-weight: 700;
+}
+
+.portfolio-services__summary {
+  display: block;
+  color: $muted;
+}
+
+// The Project cards that evidence the Service. Body colour, not $muted: the
+// links sit in it, and must keep their contrast.
+.portfolio-services__projects {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.9em;
+}
+
+// ------------------------------------------------------------ Project card
+
+.project-cards {
+  display: grid;
+  gap: 1.25rem;
+
+  @media (min-width: $cards-bp) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.project-card {
+  border: 1px solid $rule;
+  border-radius: 8px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+}
+
+// The kind tag is a tinted pill, one colour per Project kind, so a card with no
+// image still opens on a deliberate block of colour. Text on tint is dark
+// enough for AA contrast in both themes. Keys are those of
+// _data/portfolio/kinds.yml; a kind missing here falls back to the plain grey.
+$kind-colours: (
+  own: (#e6f0fa, #0a3d6b, #79c0ff),
+  open-source: (#e7f5e9, #1b5e20, #7ee787),
+  client: (#fff1df, #7a4100, #ffa657),
+  research: (#f3e9fd, #5b2a86, #d2a8ff),
+);
+
+.project-card__kind {
+  align-self: flex-start;
+  margin: 0 0 0.6rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: $rule;
+  color: $muted;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+@each $kind, $colours in $kind-colours {
+  .project-card__kind--#{$kind} {
+    background: list.nth($colours, 1);
+    color: list.nth($colours, 2);
+  }
+}
+
+// Optional screenshot or diagram, full card width above the kind tag.
+.project-card__image {
+  display: block;
+  width: calc(100% + 2.5rem);
+  max-width: none;
+  height: auto;
+  margin: -1.25rem -1.25rem 1rem;
+  border-radius: 8px 8px 0 0;
+}
+
+.project-card__title {
+  margin: 0 0 0.6rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+// "Shown in English" on an untranslated card (translated pages only). Quiet,
+// but text, not an icon: it is the only thing telling the reader why the card
+// changed language.
+.project-card__fallback {
+  margin: 0 0 0.6rem;
+  color: $muted;
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.project-card__facts {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+
+  dt {
+    color: $muted;
+    font-weight: 400;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  dd {
+    margin: 0 0 0.6rem;
+  }
+}
+
+.project-card__tags {
+  list-style: none;
+  padding: 0;
+  margin: 0.2rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+// Same pill as .post-tag, but a label rather than a link.
+.project-card__tag {
+  padding: 0.12rem 0.55rem;
+  border: 1px solid $rule;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: $accent;
+  white-space: nowrap;
+}
+
+.project-card__subheading {
+  margin: 0.4rem 0 0.2rem;
+  color: $muted;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.project-card__contributions,
+.project-card__related {
+  margin: 0 0 0.6rem;
+  padding-left: 1.1rem;
+  font-size: 0.9rem;
+}
+
+.project-card__testimonial {
+  margin: 0.4rem 0 0.8rem;
+  padding-left: 0.9rem;
+  border-left: 3px solid $rule;
+
+  blockquote {
+    margin: 0;
+    font-style: italic;
+  }
+
+  blockquote p {
+    margin: 0 0 0.3rem;
+  }
+
+  figcaption {
+    color: $muted;
+    font-size: 0.85rem;
+
+    &::before {
+      content: "— ";
+    }
+  }
+}
+
+.project-card__on-request {
+  margin: 0.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+// Pushed to the foot so links line up across cards of different lengths.
+.project-card__links {
+  margin: auto 0 0;
+  padding-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.project-card__link {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+// ---------------------------------------------------------- call to action
+
+.portfolio-cta {
+  margin-top: 3rem;
+  padding: 1.5rem;
+  border: 1px solid $rule;
+  border-radius: 8px;
+}
+
+// The box already separates it from the cards, so the heading needs no top
+// margin of its own inside it.
+.portfolio-cta .portfolio__heading {
+  margin-top: 0;
+}
+
+.portfolio-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+// Same pill buttons as the résumé embed on /about.
+.portfolio-cta__btn {
+  display: inline-block;
+  padding: 0.4rem 1rem;
+  border: 1px solid $accent;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+.portfolio-cta__btn--primary {
+  background: $accent;
+  color: #fff !important;
+}
+
+@include when-dark {
+  .portfolio__availability {
+    color: $dark-link;
+  }
+
+  .portfolio-services__summary,
+  .project-card__kind,
+  .project-card__fallback,
+  .project-card__facts dt,
+  .project-card__subheading,
+  .project-card__testimonial figcaption {
+    color: $dark-text-muted;
+  }
+
+  .project-card__kind {
+    background: $dark-rule;
+  }
+
+  @each $kind, $colours in $kind-colours {
+    .project-card__kind--#{$kind} {
+      background: rgba(list.nth($colours, 3), 0.12);
+      color: list.nth($colours, 3);
+    }
+  }
+
+  .project-card__testimonial {
+    border-left-color: $dark-rule;
+  }
+
+  .project-card,
+  .portfolio-cta {
+    border-color: $dark-rule;
+    background: $dark-surface;
+  }
+
+  .project-card__tag {
+    border-color: $dark-rule;
+    color: $dark-link;
+  }
+
+  .portfolio-cta__btn {
+    border-color: $dark-rule;
+  }
+
+  // $accent is nearly black on the dark page; the filled button takes the dark
+  // palette's button blue instead, as .embed-resume__btn--primary does.
+  .portfolio-cta__btn--primary {
+    background: $dark-button;
+    border-color: $dark-button;
+  }
+}
+
+// ------------------------------------------------------------- Case study
+// _layouts/case-study.html. The facts, tags, links and call to action reuse
+// the card and Portfolio classes above; these only place them on a page.
+
+.case-study__nav {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+}
+
+.case-study__eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1rem;
+
+  .project-card__kind {
+    margin: 0;
+  }
+}
+
+.case-study__label {
+  color: $muted;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.case-study__facts {
+  max-width: 42rem;
+}
+
+.case-study__links {
+  margin-bottom: 2rem;
+
+  .project-card__links {
+    margin: 0;
+  }
+}
+
+@include when-dark {
+  .case-study__label {
+    color: $dark-text-muted;
+  }
+}

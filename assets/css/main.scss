@@ -10,6 +10,7 @@
 @use "spotify-embed";
 @use "resume-embed";
 @use "components";
+@use "portfolio";
 // Last, so its overrides win over the vendored theme and the components above.
 @use "dark";
 

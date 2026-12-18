@@ -1,0 +1,66 @@
+---
+layout: default
+---
+{%- comment -%}
+  A Case study: the long-form write-up of one Project, in one language.
+
+  A Case study page is a Markdown file in _pages/work/ whose front matter names
+  its Project; the body is the hand-written problem, approach and outcome.
+
+    layout: case-study
+    project: pathway-connectors        the Project's id in projects.yml
+    title: ...                         the page's <h1>, and its share title
+    description: ...                   its meta description
+    lang: vi                           a key of _data/languages.yml, with
+    locale: vi_VN                      the locale it gives
+    ref: case-study-pathway-connectors the same in every language version
+    permalink: /vi/work/pathway-connectors/
+
+  Everything else comes from data, so it is written once and cannot drift from
+  the Project's card:
+    - kind, Role, Services, stack, contributions and links from the Project in
+      _data/portfolio/projects.yml (Role from its `translations:` for this
+      language). Links go through _includes/project-links.html, so a Private
+      project shows no code link and offers a demo on request here too;
+    - every label from this language's block of _data/portfolio/strings.yml;
+    - the call to action, which ends the page, from _includes/portfolio-cta.html,
+      the same one the Portfolio ends with.
+
+  The link back goes to the Portfolio page (layout: portfolio) in this page's
+  language. script/lint-content.rb requires every Featured project to have one
+  of these per language, sharing one `ref:`; script/check-site.rb checks the
+  back link and the call to action on the built page.
+{%- endcomment -%}
+{%- assign lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign strings = site.data.portfolio.strings[lang] -%}
+{%- assign project = site.data.portfolio.projects | where: "id", page.project | first -%}
+{%- assign portfolio_page = site.pages | where: "layout", "portfolio" | where: "lang", lang | first -%}
+<section class="case-study" data-project="{{ project.id }}">
+    <p class="case-study__nav"><a class="case-study__back" href="{{ portfolio_page.url | relative_url }}"><span aria-hidden="true">←</span> {{ strings.case_study_back }}</a></p>
+    <div class="section-title">
+        <h1><span>{{ page.title }}</span></h1>
+    </div>
+    {% include translations.html %}
+
+    <p class="case-study__eyebrow">
+      <span class="project-card__kind project-card__kind--{{ project.kind }}">{{ site.data.portfolio.kinds[project.kind][lang] }}</span>
+      <span class="case-study__label">{{ strings.case_study_label }}</span>
+    </p>
+
+    {%- comment -%}
+      The Role is the Project's, in this language. A Featured project always
+      has the translation (the content lint requires it); any other Case study
+      without one shows the English Role, marked lang="en" as the card marks it.
+    {%- endcomment -%}
+    {%- include project-facts.html project=project lang=lang class="case-study__facts" role_class="case-study__role" %}
+    <div class="case-study__links">
+      {%- include project-contributions.html project=project lang=lang %}
+      {%- include project-links.html project=project lang=lang %}
+    </div>
+
+    <div class="article-post case-study__body">
+    {{ content }}
+    </div>
+
+    {% include portfolio-cta.html lang=lang %}
+</section>

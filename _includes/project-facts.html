@@ -1,0 +1,36 @@
+{%- comment -%}
+  A Project's facts: Client (Confidential projects only), Role, Services and
+  stack, as a <dl>.
+  Usage: {% include project-facts.html project=project lang=lang class="…" role_class="…" %}
+
+  Shared by the Project card and the Case study, so the two cannot disagree
+  about what a Project was. `class` is added to the <dl>'s project-card__facts;
+  `role_class` names the Role's <dd>, which script/check-site.rb
+  (project-card__role) and script/test-site-checks.sh (case-study__role) read.
+
+  A Confidential project names its sector and region where a client would be
+  named. The Role is in this language when the Project has a translation, and
+  marked lang="en" when it falls back (_includes/project-context.html).
+{%- endcomment -%}
+{%- include project-context.html project=include.project lang=include.lang -%}
+{%- assign facts_strings = site.data.portfolio.strings[include.lang] %}
+<dl class="project-card__facts{% if include.class %} {{ include.class }}{% endif %}">
+  {%- if project_visibility == "confidential" %}
+  <dt>{{ facts_strings.client_label }}</dt>
+  <dd>{{ include.project.sector }}, {{ include.project.region }}</dd>
+  {%- endif %}
+  <dt>{{ facts_strings.role_label }}</dt>
+  <dd class="{{ include.role_class }}"{{ project_text_lang }}>{{ project_text.role }}</dd>
+  <dt>{{ facts_strings.services_label }}</dt>
+  <dd>
+    <ul class="project-card__tags">
+      {%- for key in include.project.services %}
+      <li class="project-card__tag">{{ site.data.portfolio.services[key][include.lang].name }}</li>
+      {%- endfor %}
+    </ul>
+  </dd>
+  {%- if include.project.stack %}
+  <dt>{{ facts_strings.stack_label }}</dt>
+  <dd>{{ include.project.stack | join: ", " }}</dd>
+  {%- endif %}
+</dl>

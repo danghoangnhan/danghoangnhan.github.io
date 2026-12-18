@@ -1,0 +1,303 @@
+# Projects shown on /work/, one entry each. This file is the one place a
+# Project is defined: every language version of the Portfolio renders from it.
+#
+# Required: id (unique; lowercase letters, digits and hyphens), title, kind (a
+# key of kinds.yml), role, summary (one or two sentences: the problem and the
+# outcome), date (YYYY-MM-DD, unquoted; when the work was done), services (one
+# or more keys of services.yml).
+# Optional:
+#   stack          list of technologies.
+#   links          list of {type, url}; type is a key of `links:` in strings.yml.
+#   featured       true to show the card before all others. A Featured project
+#                  must have `translations:` for every language, and a Case
+#                  study in every language (_layouts/case-study.html; see
+#                  _pages/work/), which its card links to. The linter enforces
+#                  both.
+#   visibility     public (the default), private or confidential:
+#                    private       the repository is private: no code link; the
+#                                  card offers a demo or walkthrough on request.
+#                    confidential  under NDA: also needs `sector:` and `region:`,
+#                                  shown in place of the client; no links,
+#                                  contributions or image at all.
+#   image          {src, alt}: a screenshot or diagram; src is site-absolute.
+#   testimonial    {quote, attribution}: verbatim, never paraphrased; the
+#                  attribution is a name or an anonymised role.
+#   related_posts  list of post slugs (the filename after the date).
+#   contributions  list of {title, url}: merged pull requests, for one card
+#                  that groups several minor open-source contributions.
+#   translations   per language code from _data/languages.yml: role and
+#                  summary, both required, and title, optional. Without one for
+#                  a page's language the card shows in English, marked as such.
+#                    translations:
+#                      vi: {role: ..., summary: ...}
+#
+# Order is derived, never written: Featured first, then newest `date:` first.
+#
+# script/lint-content.rb enforces all of the above. Content rules: first
+# person, figures only when Daniel can stand behind them, no prices.
+- id: sahi-rs
+  title: sahi.rs
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Small objects get lost when a detector shrinks a large image to fit its
+    input. I wrote a Rust implementation of Slicing Aided Hyper Inference that
+    runs any detector over overlapping tiles and merges the results, with CPU,
+    multi-threaded and CUDA backends and Python bindings.
+  date: 2026-12-13
+  services: [computer-vision, edge-ai]
+  stack: [Rust, ONNX Runtime, CUDA, PyO3]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/sahi.rs
+  related_posts: [intersection-over-union, non-max-suppression]
+- id: clinical-advisor
+  title: Clinical Advisor
+  kind: own
+  visibility: private
+  role: Author
+  summary: >-
+    Answering a clinical question from Traditional Chinese Medicine literature
+    means reading through stacks of papers. I built a platform that takes in
+    the PDFs and answers questions with cited sources and an evidence grade,
+    then drafts a structured clinical report, using retrieval over pgvector
+    and a pipeline of Gemini agents.
+  date: 2026-11-08
+  services: [llm-rag]
+  stack: [Python, Gemini 2.5, Google ADK, pgvector, Celery, Vue, TypeScript]
+- id: archagent
+  # Hidden for now (Daniel, 2026-12-18): delete this line, and published: false
+  # from _pages/work/archagent*.md, to show it again.
+  hidden: true
+  title: ArchAgent
+  kind: own
+  featured: true
+  visibility: private
+  role: Author
+  summary: >-
+    Turning a client's description or sketch of a house into a 3D model
+    normally takes hours of manual modelling. I built a platform where five
+    specialist LLM agents (architect, structural engineer, code compliance,
+    Blender coder and construction documenter) turn a prompt into a typed
+    house specification, build it in Blender and show it in a browser viewer,
+    with fabrication export, and I ship it as a self-hosted Docker release.
+  date: 2026-08-27
+  services: [llm-rag]
+  stack: [Python, LangGraph, FastAPI, FastMCP, Blender, React, React Three Fiber, TypeScript, Docker]
+  translations:
+    vi:
+      role: Tác giả
+      summary: >-
+        Biến mô tả hoặc bản phác thảo ngôi nhà của khách hàng thành mô hình 3D
+        thường tốn hàng giờ dựng hình thủ công. Tôi xây dựng một nền tảng trong
+        đó năm agent LLM chuyên trách (kiến trúc sư, kỹ sư kết cấu, kiểm tra
+        quy chuẩn, lập trình viên Blender và người lập hồ sơ thi công) biến một
+        yêu cầu thành bản đặc tả ngôi nhà có kiểu dữ liệu rõ ràng, dựng nó
+        trong Blender và hiển thị trong trình xem ngay trên trình duyệt, kèm
+        xuất file để chế tạo, và tôi phát hành nó dưới dạng bản Docker tự host.
+    zh-TW:
+      role: 作者
+      summary: >-
+        把客戶對房屋的描述或草圖變成 3D 模型，通常需要好幾個小時的手動建模。我打造了一個平台，由五個各司其職的
+        LLM 代理（建築師、結構工程師、法規檢核、Blender 程式設計師與施工文件編製者）把一段需求轉成有型別的房屋規格，在
+        Blender 中建出模型，並在瀏覽器內的檢視器中呈現，還能匯出供製造使用的檔案；我以可自行架設的 Docker 版本發布它。
+- id: multicam-edge-ai
+  title: multicam-edge-ai
+  kind: own
+  featured: true
+  visibility: private
+  role: Lead developer
+  summary: >-
+    Counting people and vehicles across several cameras usually means one
+    fragile script per camera. I built a multi-camera edge platform that
+    detects, tracks and counts objects on each RTSP stream with YOLOv8 and
+    ByteTrack, shares detectors between cameras, exports to ONNX and TensorRT
+    for NVIDIA Jetson, and reports per-camera statistics through an API and
+    Prometheus metrics.
+  date: 2026-07-08
+  services: [computer-vision, edge-ai]
+  stack: [Python, YOLOv8, ByteTrack, TensorRT, DeepStream, NVIDIA Jetson, FastAPI, Prometheus, Grafana]
+  related_posts: [yolo-algorithm-end-to-end, non-max-suppression]
+  translations:
+    vi:
+      role: Lập trình viên chính
+      summary: >-
+        Đếm người và phương tiện qua nhiều camera thường có nghĩa là mỗi camera
+        một script riêng, dễ hỏng. Tôi xây dựng một nền tảng edge đa camera
+        phát hiện, theo dõi và đếm đối tượng trên từng luồng RTSP bằng YOLOv8
+        và ByteTrack, dùng chung detector giữa các camera, xuất mô hình sang
+        ONNX và TensorRT cho NVIDIA Jetson, và báo cáo thống kê theo từng camera
+        qua API và metrics Prometheus.
+    zh-TW:
+      role: 主要開發者
+      summary: >-
+        跨多支攝影機計數人與車輛，往往意味著每支攝影機各跑一支脆弱的腳本。我打造了一個多攝影機邊緣平台：以
+        YOLOv8 與 ByteTrack 在每路 RTSP 串流上偵測、追蹤並計數物件，讓多支攝影機共用偵測器，將模型匯出為
+        ONNX 與 TensorRT 以部署到 NVIDIA Jetson，並透過 API 與 Prometheus 指標回報每支攝影機的統計資料。
+- id: pathway-connectors
+  title: Pathway connectors for SQL Server and RabbitMQ
+  kind: open-source
+  featured: true
+  role: Contributor; author of both connectors
+  summary: >-
+    Pathway, an open-source stream-processing framework, could not read from
+    Microsoft SQL Server or RabbitMQ. I wrote both connectors in its Rust
+    engine, with Python APIs, integration tests and examples: SQL Server
+    reading by polling or Change Data Capture and writing by change stream or
+    upsert, and RabbitMQ Streams reading and writing. The maintainers merged
+    both.
+  date: 2026-04-13
+  services: [data-pipelines]
+  stack: [Rust, Python, SQL Server, RabbitMQ]
+  contributions:
+    - title: "pathway#205: Microsoft SQL Server connector"
+      url: https://github.com/pathwaycom/pathway/pull/205
+    - title: "pathway#207: native RabbitMQ connectors"
+      url: https://github.com/pathwaycom/pathway/pull/207
+  translations:
+    vi:
+      title: Connector SQL Server và RabbitMQ cho Pathway
+      role: Người đóng góp; tác giả của cả hai connector
+      summary: >-
+        Pathway, một framework xử lý luồng dữ liệu mã nguồn mở, chưa đọc được
+        dữ liệu từ Microsoft SQL Server hay RabbitMQ. Tôi viết cả hai connector
+        trong engine Rust của nó, kèm API Python, kiểm thử tích hợp và ví dụ:
+        SQL Server đọc bằng cách thăm dò định kỳ hoặc Change Data Capture và
+        ghi dưới dạng luồng thay đổi hoặc upsert, còn RabbitMQ Streams thì đọc
+        và ghi. Đội ngũ phát triển Pathway đã merge cả hai.
+    zh-TW:
+      title: Pathway 的 SQL Server 與 RabbitMQ 連接器
+      role: 貢獻者；兩個連接器的作者
+      summary: >-
+        開源串流處理框架 Pathway 原本無法讀取 Microsoft SQL Server 或 RabbitMQ
+        的資料。我在它的 Rust 引擎中寫了這兩個連接器，並附上 Python API、整合測試與範例：SQL
+        Server 可用輪詢或 Change Data Capture 讀取，並以變更串流或 upsert
+        寫入；RabbitMQ Streams 則支援讀取與寫入。Pathway 的維護者合併了這兩項貢獻。
+- id: tongue-diagnosis
+  title: Tongue-Diagnosis
+  kind: research
+  role: Developer, university AI lab
+  summary: >-
+    A research proof of concept for AI-assisted tongue analysis in
+    Traditional Chinese Medicine. I built the pipeline that runs a tongue
+    photo through ResNet50 classifiers and has Gemini write a constrained
+    commentary from the predictions, with a Gradio interface and a FastAPI
+    backend.
+  date: 2026-05-11
+  services: [computer-vision, llm-rag]
+  stack: [Python, PyTorch, ResNet50, ONNX Runtime, Gemini, FastAPI, Gradio]
+  related_posts: [resnets-residual-blocks]
+  links:
+    - type: code
+      url: https://github.com/FJCU-AI-APPLICATION/Tongue-Diagnosis
+- id: job-scheduler-system
+  title: Job_Scheduler_System
+  kind: research
+  role: Lead developer, university AI lab
+  summary: >-
+    A research platform for staff shift scheduling. I built the services that
+    run evolutionary, exact (CP-SAT), matheuristic and reinforcement-learning
+    optimizers on the same rostering problem behind one API, with a Gradio
+    front end and a Postgres backend.
+  date: 2026-07-23
+  services: [data-pipelines]
+  stack: [Python, FastAPI, OR-Tools, EvoTorch, Stable-Baselines3, PostgreSQL, Gradio, Docker]
+  links:
+    - type: code
+      url: https://github.com/FJCU-AI-APPLICATION/Job_Scheduler_System
+- id: cuvm
+  title: cuvm
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Machine-learning projects often need different CUDA versions on the same
+    machine. I wrote a version manager in Rust that installs, switches and
+    pins CUDA toolkits and their companion libraries per shell, without root,
+    on Linux, WSL and Windows.
+  date: 2026-07-13
+  services: [edge-ai]
+  stack: [Rust, CUDA, cuDNN, NCCL]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/cuvm
+- id: weedforge
+  title: weedforge
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Storing files in SeaweedFS from several languages meant a different
+    client in each. I wrote one Rust SDK with failover across multiple
+    masters, and native clients for Python, Go and Java, published to
+    crates.io and PyPI.
+  date: 2026-08-12
+  services: [data-pipelines]
+  stack: [Rust, Python, Go, Java, SeaweedFS]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/weedforge
+- id: calibforge
+  title: CalibForge
+  kind: own
+  role: Author
+  summary: >-
+    Camera calibration today means estimating with one tool and applying with
+    another, then re-implementing for edge hardware. I am building one C++
+    library that both estimates and applies calibration for pinhole, fisheye
+    and generic camera models, with a CUDA solver and runtime undistortion for
+    both Jetson and server GPUs. It is still in progress.
+  date: 2026-07-31
+  services: [computer-vision, edge-ai]
+  stack: [C++, CUDA, cuBLAS, cuSOLVER, Python, ROS 2]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/CalibForge
+- id: sealgenerator
+  title: sealGenerator
+  kind: own
+  role: Author
+  summary: >-
+    OCR models for Chinese company seals need training images that are hard
+    to collect. I wrote a generator that draws synthetic seals in mainland
+    and Taiwan styles, with curved text, realistic degradation and exact
+    polygon labels, exported for PaddleOCR, COCO, YOLO and MMOCR.
+  date: 2026-05-21
+  services: [computer-vision]
+  stack: [Python, Pillow, OpenCV]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/sealGenerator
+  related_posts: [DataAugmentation]
+- id: code-server-astraluv
+  title: code-server-astraluv
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Kubeflow's stock notebooks give you a browser, not your own editor. I
+    built a minimal GPU notebook image with CUDA, Astral uv and an SSH server,
+    so you can work in it from VS Code or JetBrains, with automated builds and
+    security scanning.
+  date: 2026-03-25
+  services: [data-pipelines]
+  stack: [Docker, Kubeflow, CUDA, uv, s6-overlay, GitHub Actions]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/code-server-astraluv
+- id: open-source-contributions
+  title: Open-source contributions
+  kind: open-source
+  role: Contributor
+  summary: >-
+    Smaller fixes and features I contributed upstream, each merged by the
+    project's maintainers: GeoDeep object detection and segmentation in
+    geoai, a gRPC stack upgrade in the Milvus Rust SDK, and a device-side
+    tensor fix in PaddleOCR.
+  date: 2026-05-18
+  services: [computer-vision, llm-rag]
+  stack: [Python, Rust, ONNX Runtime, PaddlePaddle]
+  contributions:
+    - title: "geoai#647: GeoDeep integration for object detection and segmentation"
+      url: https://github.com/opengeos/geoai/pull/647
+    - title: "milvus-sdk-rust#111: upgrade tonic to 0.13 and prost to 0.13"
+      url: https://github.com/milvus-io/milvus-sdk-rust/pull/111
+    - title: "PaddleOCR#17019: keep a tensor operation on the Paddle device"
+      url: https://github.com/PaddlePaddle/PaddleOCR/pull/17019

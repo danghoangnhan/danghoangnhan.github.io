@@ -1,0 +1,8 @@
+# Portfolio settings that apply to every language version of /work/.
+#
+# availability: the date Daniel can next start a Client's work, as YYYY-MM-DD.
+# The page shows "Available now" while this date is on or before the day the
+# site was built, and "Available from <date>" once it is in the future. Changing
+# it is the whole job: no template mentions a date. Note the "now" is the BUILD
+# date, so a past date only reads "now" because GitHub Pages rebuilds on push.
+availability: 2026-12-18

@@ -1,5 +1,5 @@
 {%- comment -%}
-  rel="alternate" hreflang links for posts that exist in several languages.
+  rel="alternate" hreflang links for posts and pages that exist in several languages.
 
   Google requires these to be RECIPROCAL: every version must point at every other
   version AND at itself. That falls out for free here because the loop emits the
@@ -12,11 +12,17 @@
   It is the site-default-language sibling, falling back to the first one if the
   default language is not among the translations.
 
-  Emits nothing for a post with no `ref:`, which today is all of them. jekyll-seo-tag handles the rest
-  of the head; this covers only what it does not know about.
+  Siblings are posts and pages together, from _includes/translation-siblings.html,
+  the same set _includes/translations.html uses, so a page sharing a `ref:` is
+  linked exactly as a post is. script/check-site.rb asserts the reciprocity on
+  the built site.
+
+  Emits nothing for a post or page with no `ref:`, or whose `ref:` has no sibling.
+  jekyll-seo-tag handles the rest of the head; this covers only what it does not
+  know about.
 {%- endcomment -%}
 {%- if page.ref -%}
-  {%- assign siblings = site.posts | where: "ref", page.ref -%}
+  {%- include translation-siblings.html -%}
   {%- if siblings.size > 1 -%}
     {%- assign default_lang = site.lang | default: 'en' -%}
     {%- assign fallback = siblings | first -%}

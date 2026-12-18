@@ -119,9 +119,10 @@ a.post-tag:hover {
 
 // --------------------------------------------------------- post translations
 
-// Rendered by _includes/translations.html, only on posts that actually have a
-// sibling in another language. It sits directly under the chip strip, so it takes
-// the chip strip's bottom margin as its own top spacing rather than adding more.
+// Rendered by _includes/translations.html, only on posts and pages that have a
+// sibling in another language. On a post it sits directly under the chip strip,
+// on a page directly under the title rule, so it takes that element's bottom
+// margin as its own top spacing rather than adding more.
 .post-translations {
   margin: -0.5rem 0 1.25rem;
   display: flex;

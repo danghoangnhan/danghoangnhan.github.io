@@ -24,7 +24,13 @@ vi:
   name: Tiếng Việt
   short: VI
   locale: vi_VN
-zh:
-  name: 中文
+# Traditional Chinese as written in Taiwan, and the key says so. A bare "zh"
+# names neither script nor region: screen readers may pick a mainland voice,
+# browsers may draw shared characters in their Simplified-style forms, and
+# hreflang cannot tell Google this is the Taiwan page. The Chinese pages' URLs
+# stay under /zh/ (docs/adr/0001); only the declared language is zh-TW.
+# script/lint-content.rb also fails on Simplified-only characters in zh-TW text.
+zh-TW:
+  name: 繁體中文
   short: ZH
   locale: zh_TW

@@ -1,0 +1,101 @@
+# Fixture Projects for script/test-site-checks.sh: built in place of the real
+# _data/portfolio/projects.yml, one card per visibility and optional element.
+# File order is deliberately scrambled; the expected card order is Featured
+# first, then newest first (see the test).
+#
+# Some of these break content rules on purpose (a Private project with a code
+# link, a Confidential one with links and an image), to prove the TEMPLATE
+# withholds them even when the data does not. They are never linted.
+#
+# fixture-old alone has a Vietnamese translation; every other card falls back
+# to English on /vi/work/, and all of them do on /zh/work/.
+- id: fixture-old
+  title: Old public project
+  kind: own
+  role: Author
+  summary: The oldest public card.
+  translations:
+    vi:
+      role: FIXTURE vai trò
+      summary: FIXTURE bản dịch tiếng Việt.
+  date: 2020-01-01
+  services: [computer-vision]
+  links:
+    - type: code
+      url: https://example.test/old
+- id: fixture-confidential
+  title: Confidential project
+  kind: client
+  visibility: confidential
+  sector: Logistics
+  region: Taiwan
+  role: Lead engineer
+  summary: Work under NDA.
+  date: 2023-06-01
+  services: [data-pipelines]
+  links:
+    - type: code
+      url: https://example.test/nda-code
+    - type: demo
+      url: https://example.test/nda-demo
+  image:
+    src: /assets/images/nda.png
+    alt: The client's dashboard
+  contributions:
+    - title: NDA pull request
+      url: https://example.test/nda-pr
+- id: fixture-featured
+  title: Featured project
+  kind: own
+  featured: true
+  role: Author
+  summary: Featured, so first despite being the oldest of all.
+  date: 2019-01-01
+  services: [llm-rag]
+- id: fixture-private
+  title: Private project
+  kind: own
+  visibility: private
+  role: Author
+  summary: A private repository.
+  date: 2024-01-01
+  services: [llm-rag]
+  links:
+    - type: code
+      url: https://example.test/private-code
+    - type: demo
+      url: https://example.test/private-demo
+- id: fixture-extras
+  title: Project with extras
+  kind: client
+  role: Engineer
+  summary: Carries a Testimonial and a Related post.
+  date: 2025-01-01
+  services: [computer-vision]
+  testimonial:
+    quote: "Daniel’s pipeline ran the first week & never stopped."
+    attribution: Operations lead, fixture company
+  related_posts: [fixture-post-en]
+- id: fixture-grouped
+  title: Open-source contributions
+  kind: open-source
+  role: Contributor
+  summary: Several merged pull requests, one card.
+  date: 2022-01-01
+  services: [computer-vision]
+  contributions:
+    - title: First contribution
+      url: https://example.test/pr/1
+    - title: Second contribution
+      url: https://example.test/pr/2
+    - title: Third contribution
+      url: https://example.test/pr/3
+- id: fixture-hidden
+  title: Hidden project
+  kind: own
+  featured: true
+  hidden: true
+  role: Author
+  summary: Hidden, so on no Portfolio page, although Featured and the newest.
+  date: 2026-01-01
+  services: [llm-rag]
