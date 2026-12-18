@@ -68,6 +68,7 @@
 - id: archagent
   title: ArchAgent
   kind: own
+  featured: true
   visibility: private
   role: Author
   summary: >-
@@ -80,6 +81,23 @@
   date: 2026-08-27
   services: [llm-rag]
   stack: [Python, LangGraph, FastAPI, FastMCP, Blender, React, React Three Fiber, TypeScript, Docker]
+  translations:
+    vi:
+      role: Tác giả
+      summary: >-
+        Biến mô tả hoặc bản phác thảo ngôi nhà của khách hàng thành mô hình 3D
+        thường tốn hàng giờ dựng hình thủ công. Tôi xây dựng một nền tảng trong
+        đó năm agent LLM chuyên trách (kiến trúc sư, kỹ sư kết cấu, kiểm tra
+        quy chuẩn, lập trình viên Blender và người lập hồ sơ thi công) biến một
+        yêu cầu thành bản đặc tả ngôi nhà có kiểu dữ liệu rõ ràng, dựng nó
+        trong Blender và hiển thị trong trình xem ngay trên trình duyệt, kèm
+        xuất file để chế tạo, và tôi phát hành nó dưới dạng bản Docker tự host.
+    zh:
+      role: 作者
+      summary: >-
+        把客戶對房屋的描述或草圖變成 3D 模型，通常需要好幾個小時的手動建模。我打造了一個平台，由五個各司其職的
+        LLM 代理（建築師、結構工程師、法規檢核、Blender 程式設計師與施工文件編製者）把一段需求轉成有型別的房屋規格，在
+        Blender 中建出模型，並在瀏覽器內的檢視器中呈現，還能匯出供製造使用的檔案；我以可自行架設的 Docker 版本發布它。
 - id: multicam-edge-ai
   title: multicam-edge-ai
   kind: own

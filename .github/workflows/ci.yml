@@ -69,7 +69,10 @@ jobs:
             --expect-linked /zh/work/ \
             --expect-linked /work/pathway-connectors/ \
             --expect-linked /vi/work/pathway-connectors/ \
-            --expect-linked /zh/work/pathway-connectors/
+            --expect-linked /zh/work/pathway-connectors/ \
+            --expect-linked /work/archagent/ \
+            --expect-linked /vi/work/archagent/ \
+            --expect-linked /zh/work/archagent/
           script/test-site-checks.sh
 
       - name: Link check
