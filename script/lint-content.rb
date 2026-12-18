@@ -334,26 +334,43 @@ end
 PORTFOLIO = File.join(ROOT, "_data", "portfolio")
 PROJECTS = File.join(PORTFOLIO, "projects.yml")
 if File.exist?(PROJECTS)
-  # A missing or malformed data file is reported, not raised: a Psych backtrace
-  # would end the run and hide every other result (see split_front_matter).
-  load_data = lambda do |name|
+  # A missing, malformed or wrongly shaped data file is reported, not raised: a
+  # backtrace would end the run and hide every other result (see
+  # split_front_matter). Shape matters as much as syntax. A projects.yml written
+  # as a mapping would otherwise lint clean with no Projects checked at all, and
+  # a services.yml written as a list would crash on `.keys`.
+  load_data = lambda do |name, shape|
+    where = "_data/portfolio/#{name}"
     path = File.join(PORTFOLIO, name)
     unless File.exist?(path)
-      failures << Failure.new("_data/portfolio/#{name}", "is missing; the Portfolio cannot render without it")
+      failures << Failure.new(where, "is missing; the Portfolio cannot render without it")
       return nil
     end
-    YAML.safe_load_file(path, permitted_classes: [Date], aliases: true) || {}
+    data = YAML.safe_load_file(path, permitted_classes: [Date], aliases: true)
+    return data if data.is_a?(shape)
+
+    expected = shape == Array ? "a list" : "a mapping"
+    failures << Failure.new(where, "must be #{expected} at the top level (found #{data.class.name.downcase})")
+    nil
   rescue Psych::SyntaxError => e
-    failures << Failure.new("_data/portfolio/#{name}", "is not valid YAML: #{e.message}")
+    failures << Failure.new(where, "is not valid YAML: #{e.message}")
     nil
   end
-  services = load_data.("services.yml")&.keys || []
-  kinds = load_data.("kinds.yml")&.keys || []
+  services = load_data.("services.yml", Hash)&.keys || []
+  kinds = load_data.("kinds.yml", Hash)&.keys || []
   # English is the language every Project is written in first, so its `links:`
   # block is the authority on which link types exist.
-  link_types = load_data.("strings.yml")&.dig("en", "links")&.keys || []
-  projects = load_data.("projects.yml")
-  projects = [] unless projects.is_a?(Array)
+  strings = load_data.("strings.yml", Hash)
+  link_types = []
+  if strings
+    en_links = strings["en"].is_a?(Hash) ? strings["en"]["links"] : nil
+    if en_links.is_a?(Hash)
+      link_types = en_links.keys
+    else
+      failures << Failure.new("_data/portfolio/strings.yml", "has no `en: links:` mapping, so no link type is defined")
+    end
+  end
+  projects = load_data.("projects.yml", Array) || []
   seen_ids = Hash.new(0)
 
   projects.each_with_index do |project, i|

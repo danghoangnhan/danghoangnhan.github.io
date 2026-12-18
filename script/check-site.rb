@@ -68,9 +68,16 @@ def url_for(file)
 end
 
 # The built file that serves a URL path, or nil. Mirrors how GitHub Pages
-# resolves /foo/, /foo and /foo.html.
+# resolves /foo/, /foo and /foo.html. A path with a malformed percent-escape
+# ("%zz") cannot name a file, so it is nil too, and the caller reports it as
+# missing instead of the run ending with an ArgumentError. Hrefs are already
+# screened by URI.parse; the paths at risk are the --expect-* arguments.
 def file_for(path)
-  path = URI.decode_uri_component(path)
+  begin
+    path = URI.decode_uri_component(path)
+  rescue ArgumentError
+    return nil
+  end
   candidates = if path.end_with?("/")
                  [File.join(SITE, path, "index.html")]
                else

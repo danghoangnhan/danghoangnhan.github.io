@@ -87,5 +87,14 @@ expect_fail "malformed kinds.yml" "kinds.yml: is not valid YAML"
 base
 rm "$work/tree/_data/portfolio/services.yml"
 expect_fail "missing services.yml" "services.yml: is missing"
+base
+printf 'sahi-rs:\n  title: sahi.rs\n' > "$work/tree/_data/portfolio/projects.yml"
+expect_fail "projects.yml as a mapping" "projects.yml: must be a list"
+base
+printf -- '- computer-vision\n' > "$work/tree/_data/portfolio/services.yml"
+expect_fail "services.yml as a list" "services.yml: must be a mapping"
+base
+printf 'en: Welcome\n' > "$work/tree/_data/portfolio/strings.yml"
+expect_fail "strings.yml without en.links" "has no \`en: links:\` mapping"
 
 exit "$failed"

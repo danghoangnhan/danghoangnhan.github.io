@@ -32,13 +32,18 @@ layout: default
     {%- comment -%}
       Availability. "Now" is judged against the build date (site.time), so a date
       that has passed reads "now" from the next build after it — GitHub Pages
-      rebuilds on every push. Compared as Unix seconds because Liquid cannot
-      compare a Date with a Time directly.
+      rebuilds on every push.
+
+      Compared as calendar days (YYYYMMDD as a number), not Unix seconds. A YAML
+      date has no zone, and "%s" reads it as midnight UTC while site.time is the
+      build's local time: built in Taiwan before 08:00 on the Availability day
+      itself, seconds said the day had not come yet. Formatting both as a day in
+      their own terms compares what the setting means, a date.
     {%- endcomment -%}
-    {%- assign available_at = availability | date: "%s" | plus: 0 -%}
-    {%- assign built_at = site.time | date: "%s" | plus: 0 %}
+    {%- assign available_on = availability | date: "%Y%m%d" | plus: 0 -%}
+    {%- assign built_on = site.time | date: "%Y%m%d" | plus: 0 %}
     <p class="portfolio__availability">
-      {%- if available_at <= built_at -%}
+      {%- if available_on <= built_on -%}
         {{ strings.available_now }}
       {%- else -%}
         {{ strings.available_from }} <time datetime="{{ availability | date: '%F' }}">{{ availability | date: strings.date_format }}</time>
