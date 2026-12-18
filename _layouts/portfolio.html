@@ -63,7 +63,17 @@ layout: default
 
     <h2 class="portfolio__heading">{{ strings.projects_heading }}</h2>
     <div class="project-cards">
-      {%- for project in site.data.portfolio.projects %}
+      {%- comment -%}
+        Ordered Featured first, then newest first, derived from `featured:` and
+        `date:` so adding a Project never means renumbering the others. There
+        is deliberately no sort field; give two Projects different dates to
+        order them.
+      {%- endcomment -%}
+      {%- assign by_date = site.data.portfolio.projects | sort: "date" | reverse -%}
+      {%- assign featured = by_date | where: "featured", true -%}
+      {%- assign others = by_date | where_exp: "project", "project.featured != true" -%}
+      {%- assign ordered = featured | concat: others -%}
+      {%- for project in ordered %}
       {% include project-card.html project=project lang=lang %}
       {%- endfor %}
     </div>

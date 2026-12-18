@@ -37,6 +37,10 @@ MIN_BODY_CHARS = 400
 # Widget names assets/js/viz.js can render. Must match the WIDGETS table there.
 VIZ_TYPES = %w[shape convolution pooling iou nms filter].freeze
 
+# A Project's `visibility:` (glossary: public, Private project, Confidential
+# project). Absent means public.
+VISIBILITIES = %w[public private confidential].freeze
+
 # Languages that may appear in `lang:`, and the locale each one requires.
 LOCALES = YAML.safe_load_file(File.join(ROOT, "_data", "languages.yml"))
 
@@ -82,6 +86,9 @@ posts = Dir.glob(File.join(POSTS, "*.{md,markdown}")).sort
 abort "no posts found under #{POSTS}" if posts.empty?
 
 titles = Hash.new { |h, k| h[k] = [] }
+# Each post's slug, which is how a Project names its Related posts. Jekyll takes
+# it from the filename after the date, unless front matter sets `slug:`.
+post_slugs = Set.new
 
 posts.each do |path|
   name = File.basename(path)
@@ -98,6 +105,8 @@ posts.each do |path|
     failures << Failure.new(name, "no YAML front matter")
     next
   end
+
+  post_slugs << (front["slug"] || name.sub(/\A\d{4}-\d{2}-\d{2}-/, "").sub(/\.[^.]+\z/, "")).to_s
 
   # --- a post has to actually say something -------------------------------
   #
@@ -425,6 +434,54 @@ if File.exist?(PROJECTS)
         next
       end
       fail_with.("has a #{type} link with no url") if link["url"].to_s.strip.empty?
+    end
+
+    # Visibility decides what a card may show. A typo ("privte") is the
+    # dangerous case: the card would render as public, code link and all.
+    visibility = project.fetch("visibility", "public").to_s
+    unless VISIBILITIES.include?(visibility)
+      fail_with.("visibility: #{visibility} is not one of #{VISIBILITIES.join(', ')}")
+    end
+
+    # A Private project's repository is private, so its code link is a 404 for
+    # every Client who clicks it. The card offers a demo on request instead.
+    if visibility == "private" && Array(project["links"]).any? { |l| l.is_a?(Hash) && l["type"] == "code" }
+      fail_with.("Private project has a code link; a Client would get a 404 (offer a demo on request instead)")
+    end
+
+    # A Confidential project is under NDA: the card names only the sector and
+    # region, and shows nothing that could identify the client. Any link (its
+    # code, a demo, a merged pull request) or image could.
+    if visibility == "confidential"
+      fail_with.("Confidential project has links; it may show none") if project["links"] || project["contributions"]
+      fail_with.("Confidential project has an image; it may show none") if project["image"]
+      %w[sector region].each do |field|
+        fail_with.("Confidential project has no #{field} (shown in place of the client)") if project[field].to_s.strip.empty?
+      end
+    end
+
+    # A grouped open-source card lists each merged contribution by title and
+    # link; either one missing renders an empty list item or a dead link.
+    Array(project["contributions"]).each do |contribution|
+      contribution = {} unless contribution.is_a?(Hash)
+      %w[title url].each do |field|
+        fail_with.("has a contribution with no #{field}") if contribution[field].to_s.strip.empty?
+      end
+    end
+
+    # A Testimonial is a real quote from a real person: without an attribution
+    # (a name, or an anonymised role) it reads as made up.
+    if (testimonial = project["testimonial"])
+      testimonial = {} unless testimonial.is_a?(Hash)
+      fail_with.("Testimonial has no quote") if testimonial["quote"].to_s.strip.empty?
+      fail_with.("Testimonial has no attribution (a name, or an anonymised role)") if testimonial["attribution"].to_s.strip.empty?
+    end
+
+    # Related posts are named by slug. One that matches no post renders nothing
+    # at all (the card looks it up), so a typo or a renamed post would vanish
+    # silently from every card that cites it.
+    Array(project["related_posts"]).each do |slug|
+      fail_with.("related post #{slug} is not a post in _posts") unless post_slugs.include?(slug.to_s)
     end
   end
 
