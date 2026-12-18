@@ -345,6 +345,10 @@ end
 # true of a fixture tree built for the post checks alone.
 PORTFOLIO = File.join(ROOT, "_data", "portfolio")
 portfolio_languages = nil
+# Every Project id, and the Featured ones, for the Case study checks below.
+# nil when the tree has no Portfolio data, so those checks are skipped too.
+project_ids = nil
+featured_ids = []
 PROJECTS = File.join(PORTFOLIO, "projects.yml")
 if File.exist?(PROJECTS)
   # A missing, malformed or wrongly shaped data file is reported, not raised: a
@@ -430,6 +434,7 @@ if File.exist?(PROJECTS)
   end
   projects = load_data.("projects.yml", Array) || []
   seen_ids = Hash.new(0)
+  project_ids = projects.filter_map { |project| project["id"].to_s.strip if project.is_a?(Hash) }
 
   projects.each_with_index do |project, i|
     project = {} unless project.is_a?(Hash)
@@ -554,6 +559,17 @@ if File.exist?(PROJECTS)
         fail_with.("translation #{code} has no #{field}") if text[field].to_s.strip.empty?
       end
     end
+
+    # A Featured project leads every language version of the Portfolio and has
+    # a Case study in each. Its card falling back to English on the vi and zh
+    # pages would put the one untranslated card first, above the translated
+    # Case study it links to.
+    if project["featured"] == true
+      featured_ids << id unless id.empty?
+      (portfolio_languages - ["en"]).each do |code|
+        fail_with.("Featured project has no #{code} translation") unless translations[code].is_a?(Hash)
+      end
+    end
   end
 
   seen_ids.each do |id, count|
@@ -561,19 +577,38 @@ if File.exist?(PROJECTS)
   end
 end
 
-# --- Portfolio pages declare their language --------------------------------
+# --- Portfolio pages and Case studies declare their language ---------------
 #
-# A Portfolio page renders in the language its `lang:` names, and nothing else
-# says what language it is in. The site-wide default (_config.yml) gives every
-# page `lang: en` and `locale: en_US`, so a Vietnamese page that forgot either
-# would announce itself as English to screen readers or ship og:locale en_US to
-# every link preview. Unlike posts, `lang:` is therefore required here.
+# A Portfolio page or Case study renders in the language its `lang:` names, and
+# nothing else says what language it is in. The site-wide default (_config.yml)
+# gives every page `lang: en` and `locale: en_US`, so a Vietnamese page that
+# forgot either would announce itself as English to screen readers or ship
+# og:locale en_US to every link preview. Unlike posts, `lang:` is therefore
+# required here.
+PORTFOLIO_LAYOUTS = %w[portfolio case-study].freeze
+# Case study pages by the Project they tell: { id => [[where, lang, ref], ...] }.
+case_studies = Hash.new { |hash, key| hash[key] = [] }
 Dir.glob(File.join(ROOT, "_pages", "**", "*.{md,markdown,html}")).sort.each do |path|
   front, = split_front_matter(File.read(path, encoding: "UTF-8"))
-  next unless front.is_a?(Hash) && front["layout"] == "portfolio"
+  next unless front.is_a?(Hash) && PORTFOLIO_LAYOUTS.include?(front["layout"])
 
   where = path.delete_prefix("#{ROOT}/")
   lang = front["lang"].to_s.strip
+
+  # A Case study takes its Role, Services and links from its Project's data
+  # (_layouts/case-study.html), so it must name one that exists; a typo would
+  # render a Case study with no Role and no Services.
+  if front["layout"] == "case-study"
+    project = front["project"].to_s.strip
+    if project.empty?
+      failures << Failure.new(where, "a Case study needs project: (the id of a Project in _data/portfolio/projects.yml)")
+    elsif project_ids && !project_ids.include?(project)
+      failures << Failure.new(where, "project: #{project} is not a Project in _data/portfolio/projects.yml")
+    else
+      case_studies[project] << [where, lang, front["ref"].to_s.strip]
+    end
+  end
+
   if lang.empty?
     failures << Failure.new(where, "a Portfolio page needs lang: and locale: (one of: #{LOCALES.keys.join(', ')})")
     next
@@ -583,6 +618,36 @@ Dir.glob(File.join(ROOT, "_pages", "**", "*.{md,markdown,html}")).sort.each do |
   # page renders as headings with nothing in them.
   if portfolio_languages && LOCALES.key?(lang) && !portfolio_languages.include?(lang)
     failures << Failure.new(where, "lang: #{lang} has no block in _data/portfolio/strings.yml")
+  end
+end
+
+# --- every Featured project has a Case study in every language -------------
+#
+# The Featured card links to its Case study in the page's language. A missing
+# one is a card with no link on one language's Portfolio, and the strongest
+# evidence left half-translated. The language versions of one Case study are
+# linked by a shared `ref:`; two refs split them into separate sets, each with
+# a language switcher that is missing the others, and two pages in one language
+# leave the card unable to say which is the Case study.
+if project_ids
+  featured_ids.each do |id|
+    present = case_studies[id].map { |_, lang, _| lang }
+    (portfolio_languages - present).each do |code|
+      failures << Failure.new("_data/portfolio/projects.yml (#{id})", "Featured project has no Case study in #{code} " \
+                                                                       "(a page with layout: case-study, project: #{id}, lang: #{code})")
+    end
+  end
+  case_studies.each do |id, pages|
+    refs = pages.map { |_, _, ref| ref }.uniq
+    if refs.include?("") || refs.size > 1
+      failures << Failure.new(pages.map(&:first).join(", "),
+                              "Case studies of #{id} do not share one ref: (found #{refs.map(&:inspect).join(', ')})")
+    end
+    pages.group_by { |_, lang, _| lang }.each do |lang, same|
+      next if same.size < 2
+
+      failures << Failure.new(same.map(&:first).join(", "), "Case studies of #{id}: more than one in #{lang}")
+    end
   end
 end
 

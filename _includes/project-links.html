@@ -1,0 +1,38 @@
+{%- comment -%}
+  A Project's links, and a Private project's "demo on request" note.
+  Usage: {% include project-links.html project=project lang=lang %}
+
+  Shared by the Project card (_includes/project-card.html) and the Case study
+  (_layouts/case-study.html), so the visibility rules below exist once and hold
+  on both pages:
+    - a Private project never renders a code link (its repository is private),
+      and says a demo or walkthrough is available on request, pointing at the
+      Inquiry call to action (_includes/portfolio-cta.html), which both pages
+      carry;
+    - a Confidential project renders no links at all.
+  `data-link-type` is what script/check-site.rb reads to assert that on the
+  built site.
+
+  Link text is the link type ("Code"), which is the same on every card. The
+  visually hidden Project title makes each one distinct to a screen reader
+  listing links out of context.
+{%- endcomment -%}
+{%- assign link_project = include.project -%}
+{%- assign link_strings = site.data.portfolio.strings[include.lang] -%}
+{%- assign link_visibility = link_project.visibility | default: "public" -%}
+{%- assign shown_links = link_project.links | default: empty -%}
+{%- if link_visibility == "confidential" -%}
+  {%- assign shown_links = empty -%}
+{%- elsif link_visibility == "private" -%}
+  {%- assign shown_links = shown_links | where_exp: "link", "link.type != 'code'" -%}
+{%- endif -%}
+{%- if shown_links.size > 0 %}
+<p class="project-card__links">
+  {%- for link in shown_links %}
+  <a class="project-card__link" data-link-type="{{ link.type }}" href="{{ link.url }}">{{ link_strings.links[link.type] }}<span class="visually-hidden"> ({{ link_project.title }})</span></a>
+  {%- endfor %}
+</p>
+{%- endif %}
+{%- if link_visibility == "private" %}
+<p class="project-card__on-request">{{ link_strings.private_note }} <a href="#portfolio-cta-heading">{{ link_strings.private_note_link }}<span class="visually-hidden"> ({{ link_project.title }})</span></a></p>
+{%- endif %}

@@ -78,24 +78,5 @@ layout: default
       {%- endfor %}
     </div>
 
-    {%- comment -%}
-      The call to action. The subject is url_encoded and then has its "+" turned
-      back into "%20": url_encode is form encoding, and mail clients put a literal
-      "+" in the subject line. A real "+" in the text is already "%2B" by then, so
-      the replace cannot touch it.
-    {%- endcomment -%}
-    <section class="portfolio-cta" aria-labelledby="portfolio-cta-heading">
-      <h2 class="portfolio__heading" id="portfolio-cta-heading">{{ strings.cta_heading }}</h2>
-      <p>{{ strings.cta_text }}</p>
-      <p class="portfolio-cta__actions">
-        <a class="portfolio-cta__btn portfolio-cta__btn--primary" href="mailto:{{ site.email }}?subject={{ strings.inquiry_subject | url_encode | replace: '+', '%20' }}">{{ strings.cta_button }}</a>
-        <a class="portfolio-cta__btn" href="https://www.linkedin.com/in/{{ site.linkedin_username }}" rel="me">{{ strings.linkedin }}</a>
-        <a class="portfolio-cta__btn" href="https://github.com/{{ site.github_username }}" rel="me">{{ strings.github }}</a>
-        {%- comment -%}
-          The résumé exists in English only. hreflang tells the browser so before
-          the click; on other languages' pages the label says it too.
-        {%- endcomment %}
-        <a class="portfolio-cta__btn" href="{{ site.resume_url }}" hreflang="en">{{ strings.resume }}</a>
-      </p>
-    </section>
+    {% include portfolio-cta.html lang=lang %}
 </section>

@@ -139,6 +139,47 @@ break_one "Related post that does not exist" 'p["related_posts"] = ["no-such-pos
 break_one "contribution without a url" 'p["contributions"] = [{"title" => "Fix a typo"}]' "has a contribution with no url"
 break_one "contribution without a title" 'p["contributions"] = [{"url" => "https://example.test/pr/1"}]' "has a contribution with no title"
 
+# Case studies. A Featured project is the strongest evidence on the Portfolio,
+# so it must have a Case study in every Portfolio language and a translated
+# card. The fixture Project is a copy of the first real one, made Featured and
+# translated; script/fixtures/content-lint/case-study holds its three pages.
+featured_fixture='ps << Marshal.load(Marshal.dump(p)).merge("id" => "fixture-featured", "featured" => true,
+  "translations" => {"vi" => {"role" => "Tác giả", "summary" => "Tóm tắt."}, "zh" => {"role" => "作者", "summary" => "摘要。"}})'
+case_studies="$repo/script/fixtures/content-lint/case-study"
+featured() { # with the Case study pages named by the arguments (en vi zh)
+  base
+  mutate "$featured_fixture"
+  local code
+  for code in "$@"; do
+    if [ "$code" = en ]; then cp "$case_studies/fixture-featured.md" "$work/tree/_pages/"
+    else cp "$case_studies/fixture-featured-$code.md" "$work/tree/_pages/"; fi
+  done
+}
+featured en vi zh
+expect_pass "Featured project with a Case study in en, vi and zh"
+featured en vi
+expect_fail "Featured project without a zh Case study" "(fixture-featured): Featured project has no Case study in zh"
+featured
+expect_fail "Featured project without any Case study" "(fixture-featured): Featured project has no Case study in en"
+featured en vi zh
+mutate 'ps.last["translations"].delete("zh")'
+expect_fail "Featured project without a zh card translation" "(fixture-featured): Featured project has no zh translation"
+featured en vi zh
+sed -i 's/^project: .*/project: no-such-project/' "$work/tree/_pages/fixture-featured-vi.md"
+expect_fail "Case study of an undefined Project" "project: no-such-project is not a Project in _data/portfolio/projects.yml"
+featured en vi zh
+sed -i '/^project:/d' "$work/tree/_pages/fixture-featured-zh.md"
+expect_fail "Case study without a project" "a Case study needs project:"
+featured en vi zh
+sed -i 's/^ref: .*/ref: something-else/' "$work/tree/_pages/fixture-featured-zh.md"
+expect_fail "Case studies of one Project with different refs" "Case studies of fixture-featured do not share one ref:"
+featured en vi zh
+sed -i 's/^locale: .*/locale: en_US/' "$work/tree/_pages/fixture-featured-vi.md"
+expect_fail "Case study whose locale does not match its lang" "fixture-featured-vi.md: lang: vi requires locale: vi_VN (found en_US)"
+featured en vi zh
+cp "$case_studies/fixture-featured-vi.md" "$work/tree/_pages/fixture-featured-vi-copy.md"
+expect_fail "two vi Case studies of one Project" "Case studies of fixture-featured: more than one in vi"
+
 # Broken data files are reported, not raised.
 base
 printf 'own: [unclosed\n' > "$work/tree/_data/portfolio/kinds.yml"

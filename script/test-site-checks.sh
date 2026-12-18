@@ -58,6 +58,18 @@ reject nav-label '/vi/post/: the Work menu item reads "Dự án", expected "Work
 reject private-code-link "Private project card project-secret renders a code link"
 reject confidential-link "Confidential project card project-nda renders a link off this site"
 reject confidential-image "Confidential project card project-nda renders an image"
+# Case studies: each links back to the Portfolio in its own language and ends
+# with the call to action, and a card's Case study link stays in the card's
+# language. The fixture's ok pages and ok card are correct.
+reject case-study '/vi/work/wrong-back/: the link back to the Portfolio points at /work/, which is in en, not vi'
+reject case-study '/vi/work/no-back/: Case study has no link back to the Portfolio'
+reject case-study '/vi/work/no-cta/: Case study has no call to action'
+reject case-study '/vi/work/: card wrong-lang links to the Case study /work/ok/, which is in en, not vi'
+reject case-study '/vi/work/: card missing links to the Case study /vi/work/missing/, which is not in the build'
+reject case-study '/vi/work/nav/: the Work menu item reads "Work", expected "Dự án"'
+if grep -q -e '/work/ok/:' -e 'card ok ' "$work/out"; then
+  cat "$work/out" >&2; echo "FAIL: the checker rejects a correct Case study or card" >&2; exit 1
+fi
 
 # A malformed percent-escape in an --expect path is reported as missing, not
 # raised as an ArgumentError. (An href with one never gets this far: the parse
@@ -79,6 +91,10 @@ tar -C "$repo" \
 cp "$repo"/script/fixtures/translated-pages/_pages/*.md "$work/src/_pages/"
 cp "$repo"/script/fixtures/translated-pages/_posts/*.md "$work/src/_posts/"
 cp "$repo"/script/fixtures/portfolio/projects.yml "$work/src/_data/portfolio/projects.yml"
+# The real Case studies tell real Projects, which the fixture Projects replace;
+# the fixture Case studies (copied above) tell fixture-featured and
+# fixture-private instead.
+rm -rf "$work/src/_pages/work"
 
 
 # Built from $repo so bundler finds its own Gemfile and installed gems.
@@ -94,6 +110,10 @@ SITE_CHECK_ROOT="$work/site" ruby "$check" \
   --expect-linked /work/ \
   --expect-linked /vi/work/ \
   --expect-linked /zh/work/ \
+  --expect-linked /work/fixture-featured/ \
+  --expect-linked /vi/work/fixture-featured/ \
+  --expect-linked /zh/work/fixture-featured/ \
+  --expect-unlinked /work/fixture-private/ \
   --expect-unlinked /fixture/lone/ \
   --expect-unlinked /about | tee "$work/out"
 echo "ok"
@@ -150,4 +170,37 @@ grep -q "FIXTURE bản dịch tiếng Việt." "$vi" || { echo "FAIL: /vi/work/ 
 [ "$(notices vi/work)" = 5 ] || { echo "FAIL: /vi/work/ has $(notices vi/work) notices, expected 5 (all but fixture-old)" >&2; exit 1; }
 [ "$(notices zh/work)" = 6 ] || { echo "FAIL: /zh/work/ has $(notices zh/work) notices, expected 6 (no Project is in Chinese)" >&2; exit 1; }
 [ "$(notices work)" = 0 ] || { echo "FAIL: /work/ shows the English-fallback notice" >&2; exit 1; }
+echo "ok"
+
+# 4. Case studies, built by _layouts/case-study.html from the fixture pages in
+#    script/fixtures/translated-pages. check-site.rb has already held their
+#    lang, og:locale, switcher, hreflang, back link and call to action, and
+#    that each card's Case study link stays in its language.
+echo "== the Featured card links to its Case study on every language's Portfolio"
+for prefix in "" /vi /zh; do
+  page="$work/site$prefix/work/index.html"
+  ruby -e 'print File.read(ARGV[0])[%r{<article\b[^>]*id="project-fixture-featured".*?</article>}m].to_s' "$page" \
+    | grep -qF "data-link-type=\"case-study\" href=\"$prefix/work/fixture-featured/\"" \
+    || fail "the Featured card on $prefix/work/ does not link to $prefix/work/fixture-featured/"
+done
+echo "ok"
+
+echo "== a Case study states the Role and Services from its Project's data"
+study="$work/site/work/fixture-featured/index.html"
+grep -qF 'FIXTURE problem heading (en)' "$study" || fail "the Case study lost its body"
+grep -q 'class="case-study__role"[^>]*>Author<' "$study" || fail "the Case study does not state the Role"
+grep -qF "$(ruby -ryaml -e 'print YAML.load_file(ARGV[0])["llm-rag"]["en"]["name"]' "$repo/_data/portfolio/services.yml")" "$study" \
+  || fail "the Case study does not name its Service"
+zh_study="$work/site/zh/work/fixture-featured/index.html"
+grep -qF "$(ruby -ryaml -e 'print YAML.load_file(ARGV[0])["llm-rag"]["zh"]["name"]' "$repo/_data/portfolio/services.yml")" "$zh_study" \
+  || fail "the zh Case study does not name its Service in Chinese"
+echo "ok"
+
+echo "== a Private project's Case study offers a demo, never its code"
+private_study="$work/site/work/fixture-private/index.html"
+grep -qF 'https://example.test/private-demo' "$private_study" || fail "the Private Case study lost its demo link"
+grep -qF 'https://example.test/private-code' "$private_study" && fail "the Private Case study renders its code link"
+grep -qF 'href="#portfolio-cta-heading"' "$private_study" || fail "the Private Case study has no on-request note pointing at the call to action"
+vi_private="$(ruby -e 'print File.read(ARGV[0])[%r{<article\b[^>]*id="project-fixture-private".*?</article>}m].to_s' "$work/site/vi/work/index.html")"
+grep -qF 'data-link-type="case-study"' <<<"$vi_private" && fail "the Private card on /vi/work/ links to a Case study that has no vi version"
 echo "ok"
