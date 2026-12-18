@@ -3,20 +3,45 @@
 # fails on a key that is not defined here. Listed on /work/ in this order.
 #
 # Each Service has a name and a one-line summary per language, keyed by the
-# language codes in _data/languages.yml.
+# language codes in _data/languages.yml. Every language in
+# _data/portfolio/strings.yml needs both, which the linter enforces.
 computer-vision:
   en:
     name: Computer-vision systems
     summary: Detection, segmentation and tracking that hold up on real images, not only on benchmarks.
+  vi:
+    name: Hệ thống thị giác máy tính
+    summary: Phát hiện, phân vùng và theo dõi đối tượng hoạt động tốt trên hình ảnh thực tế, không chỉ trên benchmark.
+  zh:
+    name: 電腦視覺系統
+    summary: 在真實影像上依然可靠的物件偵測、影像分割與追蹤，而不只是在基準測試上表現亮眼。
 llm-rag:
   en:
     name: LLM and RAG applications
     summary: Assistants and document search grounded in your own data, with retrieval you can inspect.
+  vi:
+    name: Ứng dụng LLM và RAG
+    summary: Trợ lý và công cụ tìm kiếm tài liệu dựa trên chính dữ liệu của bạn, với phần truy xuất có thể kiểm tra được.
+  zh:
+    name: LLM 與 RAG 應用
+    summary: 以您自己的資料為基礎的智慧助理與文件搜尋，檢索過程清楚可查。
 data-pipelines:
   en:
     name: Data and ML pipelines
     summary: Streaming and batch pipelines that keep data flowing into models and results flowing back to your systems.
+  vi:
+    name: Pipeline dữ liệu và ML
+    summary: Pipeline streaming và batch giúp dữ liệu liên tục đi vào mô hình, và kết quả quay trở lại hệ thống của bạn.
+  zh:
+    name: 資料與機器學習管線
+    summary: 串流與批次管線，讓資料持續流入模型，並把結果送回您的系統。
 edge-ai:
   en:
     name: Edge AI deployment
     summary: Models made fast enough to run on the device or edge hardware they are needed on, with ONNX Runtime, TensorRT or CUDA.
+  vi:
+    name: Triển khai AI biên (edge AI)
+    summary: Mô hình được tối ưu đủ nhanh để chạy trên thiết bị hoặc phần cứng biên nơi bạn cần, với ONNX Runtime, TensorRT hoặc CUDA.
+  zh:
+    name: 邊緣 AI 部署
+    summary: 運用 ONNX Runtime、TensorRT 或 CUDA，讓模型快到足以在所需的裝置或邊緣硬體上執行。

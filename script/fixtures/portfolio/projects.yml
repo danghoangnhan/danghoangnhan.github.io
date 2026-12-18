@@ -6,11 +6,18 @@
 # Some of these break content rules on purpose (a Private project with a code
 # link, a Confidential one with links and an image), to prove the TEMPLATE
 # withholds them even when the data does not. They are never linted.
+#
+# fixture-old alone has a Vietnamese translation; every other card falls back
+# to English on /vi/work/, and all of them do on /zh/work/.
 - id: fixture-old
   title: Old public project
   kind: own
   role: Author
   summary: The oldest public card.
+  translations:
+    vi:
+      role: FIXTURE vai trò
+      summary: FIXTURE bản dịch tiếng Việt.
   date: 2020-01-01
   services: [computer-vision]
   links:

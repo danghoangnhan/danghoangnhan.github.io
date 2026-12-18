@@ -91,7 +91,11 @@ layout: default
         <a class="portfolio-cta__btn portfolio-cta__btn--primary" href="mailto:{{ site.email }}?subject={{ strings.inquiry_subject | url_encode | replace: '+', '%20' }}">{{ strings.cta_button }}</a>
         <a class="portfolio-cta__btn" href="https://www.linkedin.com/in/{{ site.linkedin_username }}" rel="me">{{ strings.linkedin }}</a>
         <a class="portfolio-cta__btn" href="https://github.com/{{ site.github_username }}" rel="me">{{ strings.github }}</a>
-        <a class="portfolio-cta__btn" href="{{ site.resume_url }}">{{ strings.resume }}</a>
+        {%- comment -%}
+          The résumé exists in English only. hreflang tells the browser so before
+          the click; on other languages' pages the label says it too.
+        {%- endcomment %}
+        <a class="portfolio-cta__btn" href="{{ site.resume_url }}" hreflang="en">{{ strings.resume }}</a>
       </p>
     </section>
 </section>

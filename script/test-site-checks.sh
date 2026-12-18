@@ -3,7 +3,9 @@
 # Tests for the built-site checks in script/check-site.rb.
 #
 # 1. The checker must FAIL on hand-made broken builds in script/fixtures/site-check:
-#    hreflang that is not reciprocal, and a language listed twice. It must also
+#    hreflang that is not reciprocal, a language listed twice, an og:locale that
+#    contradicts <html lang>, mismarked English-fallback Project cards, and a
+#    Work menu label in the wrong language. It must also
 #    report, not crash on, an --expect path with a malformed escape. A check nobody
 #    has ever seen fail is not a guardrail.
 # 2. The real templates are built over a copy of this repo with the fixtures in
@@ -14,6 +16,8 @@
 #    Projects: one card per visibility and optional element. /work/ must order
 #    them, withhold what Private and Confidential cards may not show, and render
 #    Testimonials, Related posts and grouped contributions.
+#    One of them is translated into Vietnamese; the rest must fall back to
+#    English on /vi/work/ and /zh/work/, marked as such.
 #
 # The fixtures are copied into a scratch tree rather than living in _pages/ and
 # _posts/, so they never reach the published site.
@@ -40,6 +44,17 @@ reject() {
 }
 reject non-reciprocal "not reciprocal"
 reject duplicate-language "appears more than once"
+reject wrong-locale "og:locale en_US does not match <html lang=\"vi\">, expected vi_VN"
+# Project cards on a translated Portfolio page, compared with the English page:
+# English text must be marked lang="en" and carry the localised notice, and a
+# translated card must carry neither. The fixture's ok-* cards are both correct.
+reject card-fallback 'card unmarked shows English text without the "shown in English" notice'
+reject card-fallback 'card unlabelled has the "shown in English" notice, but its text is not marked lang="en"'
+reject card-fallback 'card mistranslated has the "shown in English" notice, but shows a translation'
+reject card-fallback 'card wrong-notice: the notice reads "Shown in English.", expected "Dự án này hiện chỉ có bản tiếng Anh."'
+# The Work menu item is localised on Portfolio pages and English everywhere else.
+reject nav-label '/vi/work/: the Work menu item reads "Work", expected "Dự án"'
+reject nav-label '/vi/post/: the Work menu item reads "Dự án", expected "Work"'
 reject private-code-link "Private project card project-secret renders a code link"
 reject confidential-link "Confidential project card project-nda renders a link off this site"
 reject confidential-image "Confidential project card project-nda renders an image"
@@ -65,6 +80,7 @@ cp "$repo"/script/fixtures/translated-pages/_pages/*.md "$work/src/_pages/"
 cp "$repo"/script/fixtures/translated-pages/_posts/*.md "$work/src/_posts/"
 cp "$repo"/script/fixtures/portfolio/projects.yml "$work/src/_data/portfolio/projects.yml"
 
+
 # Built from $repo so bundler finds its own Gemfile and installed gems.
 (cd "$repo" && JEKYLL_ENV=production bundle exec jekyll build --quiet \
   --source "$work/src" --destination "$work/site")
@@ -75,6 +91,9 @@ SITE_CHECK_ROOT="$work/site" ruby "$check" \
   --expect-linked /zh/fixture/pair/ \
   --expect-linked /fixture-post-en/ \
   --expect-linked /fixture-post-vi/ \
+  --expect-linked /work/ \
+  --expect-linked /vi/work/ \
+  --expect-linked /zh/work/ \
   --expect-unlinked /fixture/lone/ \
   --expect-unlinked /about | tee "$work/out"
 echo "ok"
@@ -86,8 +105,9 @@ fail() { echo "FAIL: $1" >&2; exit 1; }
 card() { ruby -e 'print File.read(ARGV[0])[%r{<article\b[^>]*id="project-#{ARGV[1]}".*?</article>}m].to_s' "$work_page" "$1"; }
 
 echo "== the checker saw the Private and Confidential cards, and neither leaked"
-grep -q "Project cards 4 public, 1 private, 1 confidential, none leaking" "$work/out" \
-  || fail "expected 4 public, 1 private and 1 confidential card"
+# Counted over /work/, /vi/work/ and /zh/work/: each fixture card three times.
+grep -q "Project cards 12 public, 3 private, 3 confidential, none leaking" "$work/out" \
+  || fail "expected 4 public, 1 private and 1 confidential card on each of the three Portfolio pages"
 echo "ok"
 
 echo "== cards are ordered Featured first, then newest first"
@@ -121,4 +141,13 @@ grouped="$(card fixture-grouped)"
 for n in 1 2 3; do
   grep -qF "href=\"https://example.test/pr/$n\"" <<<"$grouped" || fail "grouped card lacks contribution $n"
 done
+echo "ok"
+
+echo "== Portfolio cards fall back to English per Project"
+notices() { grep -o 'class="project-card__fallback"' "$work/site/$1/index.html" | wc -l | tr -d ' '; }
+vi="$work/site/vi/work/index.html"
+grep -q "FIXTURE bản dịch tiếng Việt." "$vi" || { echo "FAIL: /vi/work/ does not show the Vietnamese translation" >&2; exit 1; }
+[ "$(notices vi/work)" = 5 ] || { echo "FAIL: /vi/work/ has $(notices vi/work) notices, expected 5 (all but fixture-old)" >&2; exit 1; }
+[ "$(notices zh/work)" = 6 ] || { echo "FAIL: /zh/work/ has $(notices zh/work) notices, expected 6 (no Project is in Chinese)" >&2; exit 1; }
+[ "$(notices work)" = 0 ] || { echo "FAIL: /work/ shows the English-fallback notice" >&2; exit 1; }
 echo "ok"

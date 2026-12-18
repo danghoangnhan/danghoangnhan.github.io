@@ -82,6 +82,20 @@ def split_front_matter(raw)
   end
 end
 
+# What is wrong with a document's `lang:` and `locale:` pair: an undefined
+# language, or a locale other than the one _data/languages.yml gives it.
+def lang_locale_problems(front)
+  lang = front["lang"].to_s.strip
+  problems = []
+  problems << "lang: #{lang} is not a key in _data/languages.yml" unless LOCALES.key?(lang)
+  expected = LOCALES.dig(lang, "locale")
+  actual = front["locale"].to_s.strip
+  if expected && actual != expected
+    problems << "lang: #{lang} requires locale: #{expected} (found #{actual.empty? ? 'nothing' : actual})"
+  end
+  problems
+end
+
 posts = Dir.glob(File.join(POSTS, "*.{md,markdown}")).sort
 abort "no posts found under #{POSTS}" if posts.empty?
 
@@ -186,18 +200,7 @@ posts.each do |path|
   # and Open Graph wants language_TERRITORY. A post with `lang: vi` and no
   # `locale:` ships the invalid `og:locale: vi`. The right value is already in
   # _data/languages.yml.
-  lang = front["lang"].to_s.strip
-  unless lang.empty?
-    unless LOCALES.key?(lang)
-      failures << Failure.new(name, "lang: #{lang} is not a key in _data/languages.yml")
-    end
-
-    expected = LOCALES.dig(lang, "locale")
-    actual = front["locale"].to_s.strip
-    if expected && actual != expected
-      failures << Failure.new(name, "lang: #{lang} requires locale: #{expected} (found #{actual.empty? ? 'nothing' : actual})")
-    end
-  end
+  lang_locale_problems(front).each { |m| failures << Failure.new(name, m) } unless front["lang"].to_s.strip.empty?
 
   # --- citations resolve ---------------------------------------------------
   #
@@ -341,6 +344,7 @@ end
 # sets they must come from. Skipped when the tree has no Portfolio data, which is
 # true of a fixture tree built for the post checks alone.
 PORTFOLIO = File.join(ROOT, "_data", "portfolio")
+portfolio_languages = nil
 PROJECTS = File.join(PORTFOLIO, "projects.yml")
 if File.exist?(PROJECTS)
   # A missing, malformed or wrongly shaped data file is reported, not raised: a
@@ -365,8 +369,10 @@ if File.exist?(PROJECTS)
     failures << Failure.new(where, "is not valid YAML: #{e.message}")
     nil
   end
-  services = load_data.("services.yml", Hash)&.keys || []
-  kinds = load_data.("kinds.yml", Hash)&.keys || []
+  service_data = load_data.("services.yml", Hash) || {}
+  kind_data = load_data.("kinds.yml", Hash) || {}
+  services = service_data.keys
+  kinds = kind_data.keys
   # English is the language every Project is written in first, so its `links:`
   # block is the authority on which link types exist.
   strings = load_data.("strings.yml", Hash)
@@ -377,6 +383,49 @@ if File.exist?(PROJECTS)
       link_types = en_links.keys
     else
       failures << Failure.new("_data/portfolio/strings.yml", "has no `en: links:` mapping, so no link type is defined")
+    end
+  end
+
+  # Every language the Portfolio is written in has every label. The languages
+  # are the blocks of strings.yml; a block there is what makes a language
+  # version renderable. Liquid prints a missing label as nothing, so a kind,
+  # Service or link type added in English only would show as an empty tag, and a
+  # UI string added in English only as an empty heading, on the other pages.
+  portfolio_languages = strings ? strings.keys.map(&:to_s) : []
+  strings_where = "_data/portfolio/strings.yml"
+  # "links.code" for a nested key, so the message says which one is missing.
+  key_paths = lambda do |hash, prefix = nil|
+    hash.flat_map do |key, value|
+      path = [prefix, key].compact.join(".")
+      value.is_a?(Hash) ? key_paths.(value, path) : [path]
+    end
+  end
+  reference = strings && strings["en"].is_a?(Hash) ? key_paths.(strings["en"]) : []
+  portfolio_languages.each do |code|
+    unless LOCALES.key?(code)
+      failures << Failure.new(strings_where, "#{code} is not a language in _data/languages.yml")
+      next
+    end
+    next if code == "en"
+
+    block = strings[code].is_a?(Hash) ? strings[code] : {}
+    reference.each do |path|
+      value = block.dig(*path.split("."))
+      failures << Failure.new(strings_where, "#{code} has no label for #{path}") if value.to_s.strip.empty?
+    end
+  end
+  portfolio_languages.select { |code| LOCALES.key?(code) }.each do |code|
+    kind_data.each do |kind, labels|
+      label = labels.is_a?(Hash) ? labels[code] : nil
+      failures << Failure.new("_data/portfolio/kinds.yml", "kind #{kind} has no #{code} label") if label.to_s.strip.empty?
+    end
+    service_data.each do |service, text|
+      text = text.is_a?(Hash) && text[code].is_a?(Hash) ? text[code] : {}
+      %w[name summary].each do |field|
+        if text[field].to_s.strip.empty?
+          failures << Failure.new("_data/portfolio/services.yml", "Service #{service} has no #{code} #{field}")
+        end
+      end
     end
   end
   projects = load_data.("projects.yml", Array) || []
@@ -483,10 +532,57 @@ if File.exist?(PROJECTS)
     Array(project["related_posts"]).each do |slug|
       fail_with.("related post #{slug} is not a post in _posts") unless post_slugs.include?(slug.to_s)
     end
+
+    # Translations: `translations: {vi: {role:, summary:, title:}}`. A key that
+    # is not a defined language is never read by any page, so the text a Client
+    # was meant to see silently falls back to English ("vn" for "vi").
+    translations = project["translations"] || {}
+    unless translations.is_a?(Hash)
+      fail_with.("translations must be a mapping of language code to text")
+      translations = {}
+    end
+    translations.each do |code, text|
+      unless LOCALES.key?(code.to_s)
+        fail_with.("translation #{code} is not a language in _data/languages.yml")
+        next
+      end
+      # A card is translated whole or not at all (_includes/project-card.html),
+      # so a translation without its Role or summary would show an empty field
+      # instead of falling back to English with the notice.
+      text = text.is_a?(Hash) ? text : {}
+      %w[role summary].each do |field|
+        fail_with.("translation #{code} has no #{field}") if text[field].to_s.strip.empty?
+      end
+    end
   end
 
   seen_ids.each do |id, count|
     failures << Failure.new("_data/portfolio/projects.yml", "duplicate Project id #{id.inspect}") if count > 1
+  end
+end
+
+# --- Portfolio pages declare their language --------------------------------
+#
+# A Portfolio page renders in the language its `lang:` names, and nothing else
+# says what language it is in. The site-wide default (_config.yml) gives every
+# page `lang: en` and `locale: en_US`, so a Vietnamese page that forgot either
+# would announce itself as English to screen readers or ship og:locale en_US to
+# every link preview. Unlike posts, `lang:` is therefore required here.
+Dir.glob(File.join(ROOT, "_pages", "**", "*.{md,markdown,html}")).sort.each do |path|
+  front, = split_front_matter(File.read(path, encoding: "UTF-8"))
+  next unless front.is_a?(Hash) && front["layout"] == "portfolio"
+
+  where = path.delete_prefix("#{ROOT}/")
+  lang = front["lang"].to_s.strip
+  if lang.empty?
+    failures << Failure.new(where, "a Portfolio page needs lang: and locale: (one of: #{LOCALES.keys.join(', ')})")
+    next
+  end
+  lang_locale_problems(front).each { |m| failures << Failure.new(where, m) }
+  # Every word on the page comes from that language's block, so without one the
+  # page renders as headings with nothing in them.
+  if portfolio_languages && LOCALES.key?(lang) && !portfolio_languages.include?(lang)
+    failures << Failure.new(where, "lang: #{lang} has no block in _data/portfolio/strings.yml")
   end
 end
 

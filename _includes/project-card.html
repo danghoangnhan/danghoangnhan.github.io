@@ -23,26 +23,50 @@
 
   The kind tag carries a per-kind modifier class, so a card without an image
   still has a block of colour that says what kind of work it was.
+
+  Translation. A Project's own text (title, Role, summary) comes from
+  `translations.<lang>` when it has one, and the card is translated whole: the
+  linter requires a translation to carry both Role and summary. With none, on a
+  non-English page, the English text is shown with lang="en", so a screen
+  reader pronounces it as English, and a notice in the page's language says so.
+  Labels (kind, "My role", Services) are always in the page's language, which is
+  why lang="en" goes on the text elements and not on the whole card. The title
+  keeps the English one when the translation gives none: most are names.
+  script/check-site.rb compares every card with the English page's to hold this.
 {%- endcomment -%}
 {%- assign project = include.project -%}
 {%- assign strings = site.data.portfolio.strings[include.lang] -%}
 {%- assign visibility = project.visibility | default: "public" -%}
 {%- assign confidential = false -%}
 {%- if visibility == "confidential" -%}{%- assign confidential = true -%}{%- endif -%}
-<article class="project-card" id="project-{{ project.id }}" data-visibility="{{ visibility }}">
+{%- assign text = project -%}
+{%- assign text_lang = nil -%}
+{%- assign fallback = false -%}
+{%- if include.lang != 'en' -%}
+  {%- if project.translations[include.lang] -%}
+    {%- assign text = project.translations[include.lang] -%}
+  {%- else -%}
+    {%- assign fallback = true -%}
+    {%- assign text_lang = ' lang="en"' -%}
+  {%- endif -%}
+{%- endif -%}
+<article class="project-card{% if fallback %} project-card--fallback{% endif %}" id="project-{{ project.id }}" data-visibility="{{ visibility }}">
   {%- if project.image and confidential == false %}
   <img class="project-card__image" src="{{ project.image.src | relative_url }}" alt="{{ project.image.alt }}" loading="lazy">
   {%- endif %}
   <p class="project-card__kind project-card__kind--{{ project.kind }}">{{ site.data.portfolio.kinds[project.kind][include.lang] }}</p>
-  <h3 class="project-card__title">{{ project.title }}</h3>
-  <p class="project-card__summary">{{ project.summary }}</p>
+  <h3 class="project-card__title"{{ text_lang }}>{{ text.title | default: project.title }}</h3>
+  {%- if fallback %}
+  <p class="project-card__fallback">{{ strings.fallback_notice }}</p>
+  {%- endif %}
+  <p class="project-card__summary"{{ text_lang }}>{{ text.summary }}</p>
   <dl class="project-card__facts">
     {%- if confidential %}
     <dt>{{ strings.client_label }}</dt>
     <dd>{{ project.sector }}, {{ project.region }}</dd>
     {%- endif %}
     <dt>{{ strings.role_label }}</dt>
-    <dd>{{ project.role }}</dd>
+    <dd class="project-card__role"{{ text_lang }}>{{ text.role }}</dd>
     <dt>{{ strings.services_label }}</dt>
     <dd>
       <ul class="project-card__tags">

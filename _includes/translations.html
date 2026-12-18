@@ -19,12 +19,16 @@
   not "Vietnamese"): the person who wants that version is the person who reads it.
   The `lang` attribute is what makes a screen reader pronounce it correctly, and
   `hreflang` tells the browser what it is getting before the click.
+
+  The "Also in" label and the aria-label are English, like the rest of the site
+  chrome, so on a page in another language the bar says lang="en"; each link's
+  own `lang` still names its language.
 {%- endcomment -%}
 {%- if page.ref -%}
   {%- include translation-siblings.html -%}
   {%- if siblings.size > 1 -%}
     {%- if page.collection == "posts" -%}{%- assign kind = "post" -%}{%- else -%}{%- assign kind = "page" -%}{%- endif -%}
-<nav class="post-translations" aria-label="Translations of this {{ kind }}">
+<nav class="post-translations"{% if page.lang != 'en' %} lang="en"{% endif %} aria-label="Translations of this {{ kind }}">
   <span class="post-translations__label">Also in</span>
   {%- for p in siblings -%}
     {%- assign plang = p.lang | default: site.lang | default: 'en' -%}

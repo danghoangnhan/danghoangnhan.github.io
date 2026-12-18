@@ -21,6 +21,11 @@
 #   related_posts  list of post slugs (the filename after the date).
 #   contributions  list of {title, url}: merged pull requests, for one card
 #                  that groups several minor open-source contributions.
+#   translations   per language code from _data/languages.yml: role and
+#                  summary, both required, and title, optional. Without one for
+#                  a page's language the card shows in English, marked as such.
+#                    translations:
+#                      vi: {role: ..., summary: ...}
 #
 # Order is derived, never written: Featured first, then newest `date:` first.
 #
