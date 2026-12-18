@@ -21,7 +21,7 @@ permalink: /zh/work/multicam-edge-ai/
 
 **偵測、追蹤、計數與姿態。** 偵測使用 YOLOv8，從 nano 到 extra-large 各種尺寸皆可，信心值與 IoU 門檻可調整。ByteTrack 在每支攝影機內為每個物件維持固定的 ID，計數器再把這些軌跡轉成每支攝影機的跨線計數與區域計數。姿態估計模組則在同樣的影格上偵測 COCO 格式的人體關鍵點。
 
-**為邊緣裝置而設計。** 模型可匯出為 ONNX 與 TensorRT，平台並提供 NVIDIA Jetson Nano、Xavier 與 Orin 的 Docker 映像檔。另外還整合了 DeepStream，以硬體加速的 GStreamer 與 nvinfer 階段執行整條管線。硬體偵測模組會分析裝置上有哪些加速器（CUDA、TensorRT、ONNX Runtime），讓同一份程式碼在工作站 GPU 或 Jetson 上都能選對執行路徑。
+**為邊緣裝置而設計。** 模型可匯出為 ONNX 與 TensorRT，平台並提供 NVIDIA Jetson Orin 的 Docker 映像檔。另外還整合了 DeepStream，以硬體加速的 GStreamer 與 nvinfer 階段執行整條管線。硬體偵測模組會分析裝置上有哪些加速器（CUDA、TensorRT、ONNX Runtime），讓同一份程式碼在工作站 GPU 或 Jetson 上都能選對執行路徑。
 
 ## 部署與監控
 
@@ -31,7 +31,7 @@ permalink: /zh/work/multicam-edge-ai/
 
 ## 我的角色
 
-這是我自己的專案，由我以主要開發者的身分從頭到尾完成：多攝影機執行環境，偵測、追蹤、計數與姿態估計模組，Jetson 上的 ONNX、TensorRT 與 DeepStream 執行路徑，API，以及 Docker 與監控的設定。
+這是我自己的專案，由我獨力從頭到尾完成：多攝影機執行環境，偵測、追蹤、計數與姿態估計模組，Jetson 上的 ONNX、TensorRT 與 DeepStream 執行路徑，API，以及 Docker 與監控的設定。
 
 ## 成果
 

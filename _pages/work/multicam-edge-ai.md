@@ -21,7 +21,7 @@ I wanted one platform that runs all the cameras on a site from a single configur
 
 **Detection, tracking, counting and pose.** Detection uses YOLOv8, any size from nano to extra-large, with configurable confidence and IoU thresholds. ByteTrack gives each object a persistent ID within its camera, and the counter turns those tracks into line-crossing and zone-based counts per camera. A pose estimation module detects COCO body keypoints on the same frames.
 
-**Built for the edge.** Models export to ONNX and TensorRT, and the platform ships Docker images for NVIDIA Jetson Nano, Xavier and Orin. There is also a DeepStream integration that runs the pipeline as hardware-accelerated GStreamer and nvinfer stages. A hardware detection module profiles which accelerators a device has (CUDA, TensorRT, ONNX Runtime) so the same code picks the right path on a workstation GPU or a Jetson.
+**Built for the edge.** Models export to ONNX and TensorRT, and the platform ships a Docker image for NVIDIA Jetson Orin. There is also a DeepStream integration that runs the pipeline as hardware-accelerated GStreamer and nvinfer stages. A hardware detection module profiles which accelerators a device has (CUDA, TensorRT, ONNX Runtime) so the same code picks the right path on a workstation GPU or a Jetson.
 
 ## Deployment and monitoring
 
@@ -31,7 +31,7 @@ Everything is packaged with Docker Compose. The base profile starts only the API
 
 ## My role
 
-This is my own project, and I built it end to end as its lead developer: the multi-camera runtime, the detection, tracking, counting and pose modules, the ONNX, TensorRT and DeepStream paths for Jetson, the API, and the Docker and monitoring setup.
+This is my own project, and I built it end to end: the multi-camera runtime, the detection, tracking, counting and pose modules, the ONNX, TensorRT and DeepStream paths for Jetson, the API, and the Docker and monitoring setup.
 
 ## The outcome
 
