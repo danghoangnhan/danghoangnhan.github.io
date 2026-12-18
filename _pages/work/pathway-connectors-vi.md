@@ -36,7 +36,7 @@ Cả hai connector đều nằm trong engine Rust của Pathway, với một l�
 
 ## Review và merge
 
-Cả hai pull request đều được một maintainer của Pathway review. Với connector SQL Server, maintainer đánh giá phần cài đặt là vững chắc và lên kế hoạch tích hợp. Trước khi vào nhánh chính, nó cần hai việc chỉ có thể làm trong nội bộ công ty: một chỗ trong hệ thống kiểm thử nội bộ, vốn chạy định kỳ và cảnh báo đội ngũ khi có lỗi, và một phạm vi giấy phép (licensing scope) riêng. Vì vậy nó được merge vào một nhánh riêng, nơi maintainer hoàn thiện phần việc đó.
+Cả hai pull request đều được một maintainer của Pathway review. Maintainer lên kế hoạch tích hợp connector SQL Server. Trước khi vào nhánh chính, nó cần hai việc chỉ có thể làm trong nội bộ công ty: một chỗ trong hệ thống kiểm thử nội bộ, vốn chạy định kỳ và cảnh báo đội ngũ khi có lỗi, và một phạm vi giấy phép (licensing scope) riêng. Vì vậy nó được merge vào một nhánh riêng, nơi maintainer hoàn thiện phần việc đó.
 
 Pull request RabbitMQ ban đầu bị xung đột với nhánh main mới nhất. Tôi giải quyết các xung đột đó và đưa mọi bước kiểm tra CI về trạng thái đạt. Do thay đổi khá lớn, đội ngũ một lần nữa merge theo hai bước: trước tiên vào một nhánh riêng để chạy với hệ thống kiểm thử nội bộ, sau đó vào nhánh chính khi đã ổn định.
 

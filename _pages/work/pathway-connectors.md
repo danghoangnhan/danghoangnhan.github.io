@@ -36,7 +36,7 @@ Both connectors live in Pathway's Rust engine, with a thin Python API on top, so
 
 ## Review and merge
 
-Both pull requests went through review by a Pathway maintainer. For the SQL Server connector, the maintainer called the implementation solid and planned to integrate it. Before it could reach the main line it needed two things that can only be done inside the company: a place in their internal test framework, which runs regularly and alerts the team when something breaks, and its own licensing scope. So it was merged into a dedicated branch, where the maintainer completed that work.
+Both pull requests went through review by a Pathway maintainer. The maintainer planned to integrate the SQL Server connector. Before it could reach the main line it needed two things that can only be done inside the company: a place in their internal test framework, which runs regularly and alerts the team when something breaks, and its own licensing scope. So it was merged into a dedicated branch, where the maintainer completed that work.
 
 The RabbitMQ pull request first had merge conflicts with the latest main branch. I resolved them and got every CI check passing. Given the size of the change, the maintainers again merged it in two steps: first into a separate branch for their internal test runner, then into the main line once it was stable.
 
