@@ -46,6 +46,7 @@
   links:
     - type: code
       url: https://github.com/danghoangnhan/sahi.rs
+  related_posts: [intersection-over-union, non-max-suppression]
 - id: clinical-advisor
   title: Clinical Advisor
   kind: own
@@ -60,3 +61,181 @@
   date: 2026-11-08
   services: [llm-rag]
   stack: [Python, Gemini 2.5, Google ADK, pgvector, Celery, Vue, TypeScript]
+- id: archagent
+  title: ArchAgent
+  kind: own
+  visibility: private
+  role: Author
+  summary: >-
+    Turning a client's description or sketch of a house into a 3D model
+    normally takes hours of manual modelling. I built a platform where five
+    specialist LLM agents (architect, structural engineer, code compliance,
+    Blender coder and construction documenter) turn a prompt into a typed
+    house specification, build it in Blender and show it in a browser viewer,
+    with fabrication export, and I ship it as a self-hosted Docker release.
+  date: 2026-08-27
+  services: [llm-rag]
+  stack: [Python, LangGraph, FastAPI, FastMCP, Blender, React, React Three Fiber, TypeScript, Docker]
+- id: multicam-edge-ai
+  title: multicam-edge-ai
+  kind: own
+  visibility: private
+  role: Lead developer
+  summary: >-
+    Counting people and vehicles across several cameras usually means one
+    fragile script per camera. I built a multi-camera edge platform that
+    detects, tracks and counts objects on each RTSP stream with YOLOv8 and
+    ByteTrack, shares detectors between cameras, exports to ONNX and TensorRT
+    for NVIDIA Jetson, and reports per-camera statistics through an API and
+    Prometheus metrics.
+  date: 2026-07-08
+  services: [computer-vision, edge-ai]
+  stack: [Python, YOLOv8, ByteTrack, TensorRT, DeepStream, NVIDIA Jetson, FastAPI, Prometheus, Grafana]
+  related_posts: [yolo-algorithm-end-to-end, non-max-suppression]
+- id: pathway-connectors
+  title: Pathway connectors for SQL Server and RabbitMQ
+  kind: open-source
+  role: Contributor; author of both connectors
+  summary: >-
+    Pathway, an open-source stream-processing framework, could not read from
+    Microsoft SQL Server or RabbitMQ. I wrote both connectors in its Rust
+    engine, with Python APIs, integration tests and examples: SQL Server
+    reading by polling or Change Data Capture and writing by change stream or
+    upsert, and RabbitMQ Streams reading and writing. The maintainers merged
+    both.
+  date: 2026-04-13
+  services: [data-pipelines]
+  stack: [Rust, Python, SQL Server, RabbitMQ]
+  contributions:
+    - title: "pathway#205: Microsoft SQL Server connector"
+      url: https://github.com/pathwaycom/pathway/pull/205
+    - title: "pathway#207: native RabbitMQ connectors"
+      url: https://github.com/pathwaycom/pathway/pull/207
+- id: tongue-diagnosis
+  title: Tongue-Diagnosis
+  kind: research
+  role: Developer, university AI lab
+  summary: >-
+    A research proof of concept for AI-assisted tongue analysis in
+    Traditional Chinese Medicine. I built the pipeline that runs a tongue
+    photo through ResNet50 classifiers and has Gemini write a constrained
+    commentary from the predictions, with a Gradio interface and a FastAPI
+    backend.
+  date: 2026-05-11
+  services: [computer-vision, llm-rag]
+  stack: [Python, PyTorch, ResNet50, ONNX Runtime, Gemini, FastAPI, Gradio]
+  related_posts: [resnets-residual-blocks]
+  links:
+    - type: code
+      url: https://github.com/FJCU-AI-APPLICATION/Tongue-Diagnosis
+- id: job-scheduler-system
+  title: Job_Scheduler_System
+  kind: research
+  role: Lead developer, university AI lab
+  summary: >-
+    A research platform for staff shift scheduling. I built the services that
+    run evolutionary, exact (CP-SAT), matheuristic and reinforcement-learning
+    optimizers on the same rostering problem behind one API, with a Gradio
+    front end and a Postgres backend.
+  date: 2026-07-23
+  services: [data-pipelines]
+  stack: [Python, FastAPI, OR-Tools, EvoTorch, Stable-Baselines3, PostgreSQL, Gradio, Docker]
+  links:
+    - type: code
+      url: https://github.com/FJCU-AI-APPLICATION/Job_Scheduler_System
+- id: cuvm
+  title: cuvm
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Machine-learning projects often need different CUDA versions on the same
+    machine. I wrote a version manager in Rust that installs, switches and
+    pins CUDA toolkits and their companion libraries per shell, without root,
+    on Linux, WSL and Windows.
+  date: 2026-07-13
+  services: [edge-ai]
+  stack: [Rust, CUDA, cuDNN, NCCL]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/cuvm
+- id: weedforge
+  title: weedforge
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Storing files in SeaweedFS from several languages meant a different
+    client in each. I wrote one Rust SDK with failover across multiple
+    masters, and native clients for Python, Go and Java, published to
+    crates.io and PyPI.
+  date: 2026-08-12
+  services: [data-pipelines]
+  stack: [Rust, Python, Go, Java, SeaweedFS]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/weedforge
+- id: calibforge
+  title: CalibForge
+  kind: own
+  role: Author
+  summary: >-
+    Camera calibration today means estimating with one tool and applying with
+    another, then re-implementing for edge hardware. I am building one C++
+    library that both estimates and applies calibration for pinhole, fisheye
+    and generic camera models, with a CUDA solver and runtime undistortion for
+    both Jetson and server GPUs. It is still in progress.
+  date: 2026-07-31
+  services: [computer-vision, edge-ai]
+  stack: [C++, CUDA, cuBLAS, cuSOLVER, Python, ROS 2]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/CalibForge
+- id: sealgenerator
+  title: sealGenerator
+  kind: own
+  role: Author
+  summary: >-
+    OCR models for Chinese company seals need training images that are hard
+    to collect. I wrote a generator that draws synthetic seals in mainland
+    and Taiwan styles, with curved text, realistic degradation and exact
+    polygon labels, exported for PaddleOCR, COCO, YOLO and MMOCR.
+  date: 2026-05-21
+  services: [computer-vision]
+  stack: [Python, Pillow, OpenCV]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/sealGenerator
+  related_posts: [DataAugmentation]
+- id: code-server-astraluv
+  title: code-server-astraluv
+  kind: own
+  role: Author and maintainer
+  summary: >-
+    Kubeflow's stock notebooks give you a browser, not your own editor. I
+    built a minimal GPU notebook image with CUDA, Astral uv and an SSH server,
+    so you can work in it from VS Code or JetBrains, with automated builds and
+    security scanning.
+  date: 2026-03-25
+  services: [data-pipelines]
+  stack: [Docker, Kubeflow, CUDA, uv, s6-overlay, GitHub Actions]
+  links:
+    - type: code
+      url: https://github.com/danghoangnhan/code-server-astraluv
+- id: open-source-contributions
+  title: Open-source contributions
+  kind: open-source
+  role: Contributor
+  summary: >-
+    Smaller fixes and features I contributed upstream, each merged by the
+    project's maintainers: GeoDeep object detection and segmentation in
+    geoai, a gRPC stack upgrade in the Milvus Rust SDK, and a device-side
+    tensor fix in PaddleOCR.
+  date: 2026-05-18
+  services: [computer-vision, llm-rag]
+  stack: [Python, Rust, ONNX Runtime, PaddlePaddle]
+  contributions:
+    - title: "geoai#647: GeoDeep integration for object detection and segmentation"
+      url: https://github.com/opengeos/geoai/pull/647
+    - title: "milvus-sdk-rust#111: upgrade tonic to 0.13 and prost to 0.13"
+      url: https://github.com/milvus-io/milvus-sdk-rust/pull/111
+    - title: "PaddleOCR#17019: keep a tensor operation on the Paddle device"
+      url: https://github.com/PaddlePaddle/PaddleOCR/pull/17019
