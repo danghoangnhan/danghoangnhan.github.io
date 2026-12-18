@@ -72,7 +72,10 @@ jobs:
             --expect-linked /zh/work/pathway-connectors/ \
             --expect-linked /work/multicam-edge-ai/ \
             --expect-linked /vi/work/multicam-edge-ai/ \
-            --expect-linked /zh/work/multicam-edge-ai/
+            --expect-linked /zh/work/multicam-edge-ai/ \
+            --expect-linked /work/archagent/ \
+            --expect-linked /vi/work/archagent/ \
+            --expect-linked /zh/work/archagent/
           script/test-site-checks.sh
 
       - name: Link check
