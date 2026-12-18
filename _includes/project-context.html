@@ -1,0 +1,44 @@
+{%- comment -%}
+  What a Project shows in one language, and how visible it may be.
+  Usage: {% include project-context.html project=project lang=lang %}
+
+  Renders nothing. It assigns these variables for the template that includes
+  it, so the rules below are written once for every template that shows a
+  Project (the card, the Case study, its facts, links and contributions, and
+  the Services list on the Portfolio):
+
+    project_visibility  `visibility:` with its default: public, private or
+                        confidential. The default lives here and nowhere else.
+    project_text        where the title, Role and summary come from:
+                        `translations.<lang>` when the Project has one, else
+                        the Project itself (English).
+    project_text_lang   ' lang="en"' when project_text is the English fallback
+                        on a page in another language, else empty. Goes on the
+                        elements that show project_text.
+    project_fallback    true exactly when project_text_lang is set: the card
+                        shows the "shown in English" notice.
+    english_lang        ' lang="en"' on any page not in English, else empty.
+                        For Project data that is English on every page because
+                        it is never translated: the image's alt text, the
+                        Testimonial (verbatim, so never translated), merged
+                        contributions' titles, and the visually hidden English
+                        title that makes each link distinct.
+
+  A translation is whole or absent: the linter requires both Role and summary.
+  Its title is optional, and the English one stands in when it is missing,
+  unmarked, since most titles are names.
+{%- endcomment -%}
+{%- assign project_visibility = include.project.visibility | default: "public" -%}
+{%- assign project_text = include.project -%}
+{%- assign project_text_lang = nil -%}
+{%- assign project_fallback = false -%}
+{%- assign english_lang = nil -%}
+{%- if include.lang != 'en' -%}
+  {%- assign english_lang = ' lang="en"' -%}
+  {%- if include.project.translations[include.lang] -%}
+    {%- assign project_text = include.project.translations[include.lang] -%}
+  {%- else -%}
+    {%- assign project_fallback = true -%}
+    {%- assign project_text_lang = english_lang -%}
+  {%- endif -%}
+{%- endif -%}

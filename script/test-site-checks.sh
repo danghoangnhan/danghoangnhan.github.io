@@ -15,7 +15,8 @@
 # 3. The same build uses script/fixtures/portfolio/projects.yml for its
 #    Projects: one card per visibility and optional element. /work/ must order
 #    them, withhold what Private and Confidential cards may not show, and render
-#    Testimonials, Related posts and grouped contributions.
+#    Testimonials, Related posts and grouped contributions, mark English data
+#    lang="en" on the translated pages.
 #    One of them is translated into Vietnamese; the rest must fall back to
 #    English on /vi/work/ and /zh/work/, marked as such.
 #
@@ -151,6 +152,9 @@ echo "== a Confidential card shows sector and region, and nothing that leaks"
 confidential="$(card fixture-confidential)"
 grep -qF 'Logistics, Taiwan' <<<"$confidential" || fail "Confidential card does not show sector and region"
 grep -q 'example.test\|<img' <<<"$confidential" && fail "Confidential card renders a link or image"
+# Not even by title: the lint rejects contributions on a Confidential project,
+# and a pull request's title can name the client as surely as its link.
+grep -qF 'NDA pull request' <<<"$confidential" && fail "Confidential card renders its contributions"
 echo "ok"
 
 echo "== a Testimonial renders verbatim with its attribution; a Related post links to the post"
@@ -165,6 +169,20 @@ grouped="$(card fixture-grouped)"
 for n in 1 2 3; do
   grep -qF "href=\"https://example.test/pr/$n\"" <<<"$grouped" || fail "grouped card lacks contribution $n"
 done
+echo "ok"
+
+echo "== English text on a translated Portfolio page is marked lang=\"en\""
+# Contribution and Related-post titles are English data on every page; a
+# screen reader on /vi/work/ must be told so. On /work/ they need no mark.
+vi_card() { ruby -e 'print File.read(ARGV[0])[%r{<article\b[^>]*id="project-#{ARGV[1]}".*?</article>}m].to_s' "$work/site/vi/work/index.html" "$1"; }
+grep -qE '<a [^>]*lang="en"[^>]*>First contribution</a>' <<<"$(vi_card fixture-grouped)" \
+  || fail "a contribution title on /vi/work/ is not marked lang=\"en\""
+grep -qE '<a [^>]*lang="en"[^>]*>Fixture post</a>' <<<"$(vi_card fixture-extras)" \
+  || fail "a Related-post title on /vi/work/ is not marked lang=\"en\""
+grep -qE '<figure [^>]*lang="en"' <<<"$(vi_card fixture-extras)" \
+  || fail "a Testimonial on /vi/work/ is not marked lang=\"en\""
+grep -q 'lang="en"' <<<"$(card fixture-grouped)$(card fixture-extras)" \
+  && fail "/work/ marks English text as lang=\"en\" (the page already is)"
 echo "ok"
 
 echo "== Portfolio cards fall back to English per Project"

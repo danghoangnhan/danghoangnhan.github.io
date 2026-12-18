@@ -35,20 +35,6 @@ layout: default
 {%- assign strings = site.data.portfolio.strings[lang] -%}
 {%- assign project = site.data.portfolio.projects | where: "id", page.project | first -%}
 {%- assign portfolio_page = site.pages | where: "layout", "portfolio" | where: "lang", lang | first -%}
-{%- comment -%}
-  The Role is the Project's, in this language. A Featured project always has
-  the translation (the content lint requires it); any other Case study without
-  one shows the English Role, marked lang="en" as the card marks it.
-{%- endcomment -%}
-{%- assign text = project -%}
-{%- assign text_lang = nil -%}
-{%- if lang != 'en' -%}
-  {%- if project.translations[lang] -%}
-    {%- assign text = project.translations[lang] -%}
-  {%- else -%}
-    {%- assign text_lang = ' lang="en"' -%}
-  {%- endif -%}
-{%- endif -%}
 <section class="case-study" data-project="{{ project.id }}">
     <p class="case-study__nav"><a class="case-study__back" href="{{ portfolio_page.url | relative_url }}"><span aria-hidden="true">←</span> {{ strings.case_study_back }}</a></p>
     <div class="section-title">
@@ -61,26 +47,12 @@ layout: default
       <span class="case-study__label">{{ strings.case_study_label }}</span>
     </p>
 
-    <dl class="project-card__facts case-study__facts">
-      {%- if project.visibility == "confidential" %}
-      <dt>{{ strings.client_label }}</dt>
-      <dd>{{ project.sector }}, {{ project.region }}</dd>
-      {%- endif %}
-      <dt>{{ strings.role_label }}</dt>
-      <dd class="case-study__role"{{ text_lang }}>{{ text.role }}</dd>
-      <dt>{{ strings.services_label }}</dt>
-      <dd>
-        <ul class="project-card__tags">
-          {%- for key in project.services %}
-          <li class="project-card__tag">{{ site.data.portfolio.services[key][lang].name }}</li>
-          {%- endfor %}
-        </ul>
-      </dd>
-      {%- if project.stack %}
-      <dt>{{ strings.stack_label }}</dt>
-      <dd>{{ project.stack | join: ", " }}</dd>
-      {%- endif %}
-    </dl>
+    {%- comment -%}
+      The Role is the Project's, in this language. A Featured project always
+      has the translation (the content lint requires it); any other Case study
+      without one shows the English Role, marked lang="en" as the card marks it.
+    {%- endcomment -%}
+    {%- include project-facts.html project=project lang=lang class="case-study__facts" role_class="case-study__role" %}
     <div class="case-study__links">
       {%- include project-contributions.html project=project lang=lang %}
       {%- include project-links.html project=project lang=lang %}

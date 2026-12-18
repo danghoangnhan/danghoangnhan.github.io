@@ -3,19 +3,21 @@
   Usage: {% include project-contributions.html project=project lang=lang %}
 
   Shared by the Project card and the Case study. A Confidential project lists
-  them by title only: a link to a client's pull request could identify the
-  client.
+  none, not even by title: a pull request's title or link could identify the
+  client, and the content lint already rejects contributions on one. This
+  holds the template to the same rule, so data that slips past the lint still
+  cannot leak.
+
+  Titles are English on every page (they are the pull requests' own), so they
+  are marked lang="en" on a page in another language.
 {%- endcomment -%}
 {%- assign contribution_project = include.project -%}
-{%- if contribution_project.contributions %}
+{%- include project-context.html project=contribution_project lang=include.lang -%}
+{%- if contribution_project.contributions and project_visibility != "confidential" %}
 <p class="project-card__subheading">{{ site.data.portfolio.strings[include.lang].contributions_label }}</p>
 <ul class="project-card__contributions">
   {%- for contribution in contribution_project.contributions %}
-  {%- if contribution_project.visibility == "confidential" %}
-  <li>{{ contribution.title }}</li>
-  {%- else %}
-  <li><a class="project-card__link" data-link-type="pr" href="{{ contribution.url }}">{{ contribution.title }}</a></li>
-  {%- endif %}
+  <li><a class="project-card__link" data-link-type="pr" href="{{ contribution.url }}"{{ english_lang }}>{{ contribution.title }}</a></li>
   {%- endfor %}
 </ul>
 {%- endif %}

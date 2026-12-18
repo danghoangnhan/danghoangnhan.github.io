@@ -15,24 +15,25 @@
 
   Link text is the link type ("Code"), which is the same on every card. The
   visually hidden Project title makes each one distinct to a screen reader
-  listing links out of context.
+  listing links out of context. That title is the English one, so it is marked
+  lang="en" on a page in another language (_includes/project-context.html).
 {%- endcomment -%}
 {%- assign link_project = include.project -%}
 {%- assign link_strings = site.data.portfolio.strings[include.lang] -%}
-{%- assign link_visibility = link_project.visibility | default: "public" -%}
+{%- include project-context.html project=link_project lang=include.lang -%}
 {%- assign shown_links = link_project.links | default: empty -%}
-{%- if link_visibility == "confidential" -%}
+{%- if project_visibility == "confidential" -%}
   {%- assign shown_links = empty -%}
-{%- elsif link_visibility == "private" -%}
+{%- elsif project_visibility == "private" -%}
   {%- assign shown_links = shown_links | where_exp: "link", "link.type != 'code'" -%}
 {%- endif -%}
 {%- if shown_links.size > 0 %}
 <p class="project-card__links">
   {%- for link in shown_links %}
-  <a class="project-card__link" data-link-type="{{ link.type }}" href="{{ link.url }}">{{ link_strings.links[link.type] }}<span class="visually-hidden"> ({{ link_project.title }})</span></a>
+  <a class="project-card__link" data-link-type="{{ link.type }}" href="{{ link.url }}">{{ link_strings.links[link.type] }}<span class="visually-hidden"{{ english_lang }}> ({{ link_project.title }})</span></a>
   {%- endfor %}
 </p>
 {%- endif %}
-{%- if link_visibility == "private" %}
-<p class="project-card__on-request">{{ link_strings.private_note }} <a href="#portfolio-cta-heading">{{ link_strings.private_note_link }}<span class="visually-hidden"> ({{ link_project.title }})</span></a></p>
+{%- if project_visibility == "private" %}
+<p class="project-card__on-request">{{ link_strings.private_note }} <a href="#portfolio-cta-heading">{{ link_strings.private_note_link }}<span class="visually-hidden"{{ english_lang }}> ({{ link_project.title }})</span></a></p>
 {%- endif %}

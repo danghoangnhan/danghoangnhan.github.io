@@ -12,7 +12,7 @@
     - a Private project never renders a code link, and offers a demo on request
       instead (_includes/project-links.html, shared with the Case study);
     - a Confidential project renders its sector and region where a client would
-      be named, and never renders links, contributions' links
+      be named, and never renders links, contributions
       (_includes/project-contributions.html) or an image.
   `data-visibility` and `data-link-type` are what script/check-site.rb reads to
   assert exactly that on the built site.
@@ -20,65 +20,35 @@
   The kind tag carries a per-kind modifier class, so a card without an image
   still has a block of colour that says what kind of work it was.
 
-  Translation. A Project's own text (title, Role, summary) comes from
-  `translations.<lang>` when it has one, and the card is translated whole: the
-  linter requires a translation to carry both Role and summary. With none, on a
-  non-English page, the English text is shown with lang="en", so a screen
-  reader pronounces it as English, and a notice in the page's language says so.
-  Labels (kind, "My role", Services) are always in the page's language, which is
-  why lang="en" goes on the text elements and not on the whole card. The title
-  keeps the English one when the translation gives none: most are names.
+  Translation (_includes/project-context.html). A Project's own text (title,
+  Role, summary) comes from `translations.<lang>` when it has one, and the card
+  is translated whole. With none, on a non-English page, the English text is
+  shown with lang="en", so a screen reader pronounces it as English, and a
+  notice in the page's language says so. Labels (kind, "My role", Services) are
+  always in the page's language, which is why lang="en" goes on the text
+  elements and not on the whole card. Data that is never translated (image alt
+  text, the Testimonial, contribution titles, the hidden English title in each
+  link) is marked lang="en" on every non-English page, and a Related post's
+  title carries its post's language when that differs from the page's.
   script/check-site.rb compares every card with the English page's to hold this.
 {%- endcomment -%}
 {%- assign project = include.project -%}
 {%- assign strings = site.data.portfolio.strings[include.lang] -%}
-{%- assign visibility = project.visibility | default: "public" -%}
-{%- assign confidential = false -%}
-{%- if visibility == "confidential" -%}{%- assign confidential = true -%}{%- endif -%}
-{%- assign text = project -%}
-{%- assign text_lang = nil -%}
-{%- assign fallback = false -%}
-{%- if include.lang != 'en' -%}
-  {%- if project.translations[include.lang] -%}
-    {%- assign text = project.translations[include.lang] -%}
-  {%- else -%}
-    {%- assign fallback = true -%}
-    {%- assign text_lang = ' lang="en"' -%}
-  {%- endif -%}
-{%- endif -%}
-<article class="project-card{% if fallback %} project-card--fallback{% endif %}" id="project-{{ project.id }}" data-visibility="{{ visibility }}">
-  {%- if project.image and confidential == false %}
-  <img class="project-card__image" src="{{ project.image.src | relative_url }}" alt="{{ project.image.alt }}" loading="lazy">
+{%- include project-context.html project=project lang=include.lang -%}
+<article class="project-card{% if project_fallback %} project-card--fallback{% endif %}" id="project-{{ project.id }}" data-visibility="{{ project_visibility }}">
+  {%- if project.image and project_visibility != "confidential" %}
+  <img class="project-card__image" src="{{ project.image.src | relative_url }}" alt="{{ project.image.alt }}"{{ english_lang }} loading="lazy">
   {%- endif %}
   <p class="project-card__kind project-card__kind--{{ project.kind }}">{{ site.data.portfolio.kinds[project.kind][include.lang] }}</p>
-  <h3 class="project-card__title"{{ text_lang }}>{{ text.title | default: project.title }}</h3>
-  {%- if fallback %}
+  <h3 class="project-card__title"{{ project_text_lang }}>{{ project_text.title | default: project.title }}</h3>
+  {%- if project_fallback %}
   <p class="project-card__fallback">{{ strings.fallback_notice }}</p>
   {%- endif %}
-  <p class="project-card__summary"{{ text_lang }}>{{ text.summary }}</p>
-  <dl class="project-card__facts">
-    {%- if confidential %}
-    <dt>{{ strings.client_label }}</dt>
-    <dd>{{ project.sector }}, {{ project.region }}</dd>
-    {%- endif %}
-    <dt>{{ strings.role_label }}</dt>
-    <dd class="project-card__role"{{ text_lang }}>{{ text.role }}</dd>
-    <dt>{{ strings.services_label }}</dt>
-    <dd>
-      <ul class="project-card__tags">
-        {%- for key in project.services %}
-        <li class="project-card__tag">{{ site.data.portfolio.services[key][include.lang].name }}</li>
-        {%- endfor %}
-      </ul>
-    </dd>
-    {%- if project.stack %}
-    <dt>{{ strings.stack_label }}</dt>
-    <dd>{{ project.stack | join: ", " }}</dd>
-    {%- endif %}
-  </dl>
+  <p class="project-card__summary"{{ project_text_lang }}>{{ project_text.summary }}</p>
+  {%- include project-facts.html project=project lang=include.lang role_class="project-card__role" %}
   {%- include project-contributions.html project=project lang=include.lang %}
   {%- if project.testimonial %}
-  <figure class="project-card__testimonial">
+  <figure class="project-card__testimonial"{{ english_lang }}>
     <blockquote><p>{{ project.testimonial.quote | escape }}</p></blockquote>
     <figcaption>{{ project.testimonial.attribution | escape }}</figcaption>
   </figure>
@@ -89,7 +59,8 @@
     {%- for slug in project.related_posts %}
     {%- assign post = site.posts | where: "slug", slug | first %}
     {%- if post %}
-    <li><a href="{{ post.url | relative_url }}">{{ post.title }}</a></li>
+    {%- assign post_lang = post.lang | default: site.lang | default: 'en' %}
+    <li><a href="{{ post.url | relative_url }}"{% if post_lang != include.lang %} lang="{{ post_lang }}"{% endif %}>{{ post.title }}</a></li>
     {%- endif %}
     {%- endfor %}
   </ul>
@@ -102,7 +73,7 @@
   {%- endcomment -%}
   {%- assign case_study = site.pages | where: "layout", "case-study" | where: "project", project.id | where: "lang", include.lang | first -%}
   {%- if case_study %}
-  <p class="project-card__case-study"><a class="project-card__case-study-link" data-link-type="case-study" href="{{ case_study.url | relative_url }}">{{ strings.case_study_link }}<span class="visually-hidden"> ({{ project.title }})</span></a></p>
+  <p class="project-card__case-study"><a class="project-card__case-study-link" data-link-type="case-study" href="{{ case_study.url | relative_url }}">{{ strings.case_study_link }}<span class="visually-hidden"{{ english_lang }}> ({{ project.title }})</span></a></p>
   {%- endif %}
   {%- include project-links.html project=project lang=include.lang %}
 </article>
